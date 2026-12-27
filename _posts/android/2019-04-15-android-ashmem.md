@@ -37,7 +37,7 @@ AShmem即Anoymous Shared Memory，即匿名共享内存,属于Android特有的�
 
 ![](/img/bill/in-posts/2019-04-15/AShmemFramework.png)
 
-[大图链接](http://www.cjcbill.com/img/bill/in-posts/2019-04-15/AShmemFramework.png) 
+[大图链接](https://www.billcong.xyz/img/bill/in-posts/2019-04-15/AShmemFramework.png) 
 
 # 2. AShmem驱动
 

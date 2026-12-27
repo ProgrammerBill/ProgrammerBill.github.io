@@ -29,7 +29,7 @@ ActivtyManagerService是Android系统的重要服务，它管理着四大组件�
 ![](/img/bill/in-posts/2019-01-24/ams_p.png)
 
 大图链接:
-[http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p.png](http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p.png)
+[https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p.png](https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p.png)
 
 
 # 3. AMS创建Service流程
@@ -38,7 +38,7 @@ ActivtyManagerService是Android系统的重要服务，它管理着四大组件�
 ![](/img/bill/in-posts/2019-01-24/ams_p.png)
 
 大图链接:
-[http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p_service.png](http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p_service.png)
+[https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p_service.png](https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p_service.png)
 
 # 4. AMS 广播接收流程
 
@@ -46,5 +46,5 @@ ActivtyManagerService是Android系统的重要服务，它管理着四大组件�
 ![](/img/bill/in-posts/2019-01-24/ams_p_receiver.png)
 
 大图链接:
-[http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p_receiver.png](http://www.cjcbill.com/img/bill/in-posts/2019-01-24/ams_p_receiver.png)
+[https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p_receiver.png](https://www.billcong.xyz/img/bill/in-posts/2019-01-24/ams_p_receiver.png)
 

@@ -44,7 +44,7 @@ tags:
 
 ![](/img/bill/in-posts/2019-04-10/lmkd.png)
 
-[大图链接](http://www.cjcbill.com/img/bill/in-posts/2019-04-10/lmkd.png)
+[大图链接](https://www.billcong.xyz/img/bill/in-posts/2019-04-10/lmkd.png)
 
 如官网叙述，过去Android利用内核中的lowmemorykiller驱动来终止进程，而从4.12开始，驱动已经不包括lowmemorykiller.c了，而是将以往的工作交到用户空间去完成:
 

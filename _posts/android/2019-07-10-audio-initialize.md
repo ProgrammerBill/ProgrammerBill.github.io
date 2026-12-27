@@ -48,7 +48,7 @@ tags:
 
 ![](/img/bill/in-posts/2019-07-10/sequence.png)
 
-[大图链接](http://www.cjcbill.com/img/bill/in-posts/2019-07-10/sequence.png)
+[大图链接](https://www.billcong.xyz/img/bill/in-posts/2019-07-10/sequence.png)
 
 
 # 2. init启动AudioServer进程

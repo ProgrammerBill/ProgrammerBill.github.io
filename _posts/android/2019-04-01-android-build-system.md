@@ -26,7 +26,7 @@ tags:
 
 大图链接:
 
-[http://www.cjcbill.com/img/bill/in-posts/2019-04-01/1.png](http://www.cjcbill.com/img/bill/in-posts/2019-04-01/1.png)
+[https://www.billcong.xyz/img/bill/in-posts/2019-04-01/1.png](https://www.billcong.xyz/img/bill/in-posts/2019-04-01/1.png)
 
 
 # 1. Makefile编译时序图:
@@ -37,5 +37,5 @@ tags:
 
 大图链接:
 
-[http://www.cjcbill.com/img/bill/in-posts/2019-04-01/2.png](http://www.cjcbill.com/img/bill/in-posts/2019-04-01/2.png)
+[https://www.billcong.xyz/img/bill/in-posts/2019-04-01/2.png](https://www.billcong.xyz/img/bill/in-posts/2019-04-01/2.png)
 
