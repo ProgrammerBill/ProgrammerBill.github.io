@@ -91,7 +91,8 @@ gitalk:
 # Each entry: name, and either address (with network) or qr, or both. Example:
 #   - {name: 微信赞赏, qr: /img/bill/donate/wechat.png}
 #   - {name: USDT, network: TRON（TRC20）, address: "T...", qr: /img/bill/donate/usdt.png}
-donate: []
+donate:
+  - {name: 微信赞赏码, qr: /img/bill/donate/wechat.png}
 
 # Analytics settings
 # Baidu Analytics

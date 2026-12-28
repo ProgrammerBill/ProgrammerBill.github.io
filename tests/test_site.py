@@ -142,6 +142,10 @@ class DonateTest(unittest.TestCase):
                 if page.exists():
                     self.assertNotIn('class="donate"', page.read_text(encoding="utf-8"), src.name)
 
+    def test_live_qr_images_exist(self):
+        for path in re.findall(r'<img src="/([^"]+)" alt="[^"]*收款码）"', read("donate/index.html")):
+            self.assertTrue((SITE / path).is_file(), path)
+
     def test_hidden_when_not_configured(self):
         config = (ROOT / "_config.yml").read_text(encoding="utf-8")
         if "\ndonate: []" in config:
