@@ -3,6 +3,9 @@ title: Binder 概述：框架、内存映射与调用者身份
 summary: 结合 Android 16 源码，分析 Binder 的分层框架、一次拷贝、对象转换和 UID 校验。
 date: 2026-12-28
 aosp: android-16.0.0_r4
+tags:
+    - android
+    - Binder
 ---
 
 ## 1. 背景

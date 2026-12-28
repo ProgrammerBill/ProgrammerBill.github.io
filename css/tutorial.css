@@ -46,3 +46,7 @@
 .tutorial-body .mermaid { padding: 16px; border: 1px solid #ddd; background: #fff; overflow-x: auto; }
 .tutorial-body .mermaid svg { display: block; margin: 0 auto; }
 .intro-header .header-img-credit { opacity: .7; }
+/* Sections start at h2 here but at h1 in the older posts: match their sizes. */
+.tutorial-body h2 { font-size: 36px; }
+.tutorial-body h3 { font-size: 30px; }
+@media (max-width: 767px) { .tutorial-body h2 { font-size: 28px; } .tutorial-body h3 { font-size: 24px; } }

@@ -148,6 +148,9 @@ class TutorialLayoutTest(unittest.TestCase):
                      "creativecommons.org/licenses/by-sa/4.0", "post-container", 'class="catalog-body"', 'class="pager"'):
             self.assertIn(text, html)
         self.assertNotIn("navbar-fixed-top invert", html)
+        self.assertIn('<h2 class="subheading"></h2>', html)
+        for src in (ROOT / "_tutorials").rglob("*.md"):
+            self.assertRegex(src.read_text(encoding="utf-8").split("---")[1], r"(?m)^tags:\n    - android$", src.name)
 
     def test_comment_ids_are_unique(self):
         for key in ("binder/overview", "binder/hands-on"):
