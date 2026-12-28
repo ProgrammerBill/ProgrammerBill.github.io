@@ -28,5 +28,14 @@ layout: null
       </item>
         {% endif %}
     {% endfor %}
+    {% for doc in site.tutorials %}
+      <item>
+        <title>{{ doc.title | xml_escape }}</title>
+        <description>{{ doc.content | xml_escape }}</description>
+        <pubDate>{{ doc.date | date_to_rfc822 }}</pubDate>
+        <link>{{ doc.url | prepend: site.baseurl | prepend: site.url }}</link>
+        <guid isPermaLink="true">{{ doc.url | prepend: site.baseurl | prepend: site.url }}</guid>
+      </item>
+    {% endfor %}
   </channel>
 </rss>

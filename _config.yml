@@ -58,6 +58,16 @@ kramdown:
 layout: default
 comments: true
 
+# Android tutorials: ordering lives in _data/android_roadmap.yml
+aosp_version: android-16.0.0_r4
+collections:
+  tutorials:
+    output: true
+    permalink: /android/:path/
+defaults:
+  - scope: {path: "", type: tutorials}
+    values: {layout: tutorial, author: Bill}
+
 
 # Disqus settings
 # disqus_username: billcong
