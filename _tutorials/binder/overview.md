@@ -43,29 +43,8 @@ App 调用 `getSystemService()` 拿到的 `ActivityManager`、`WindowManager` �
 
 客户端和服务端的分层是对称的，两边在每一层都有对应的类。请求在客户端自上而下，在服务端自下而上：
 
-<pre class="mermaid">
-flowchart TB
-  subgraph CP["客户端进程"]
-    direction TB
-    C1["业务代码"] --> C2["AIDL Stub.Proxy<br/>打包参数"]
-    C2 --> C3["BinderProxy (Java)"]
-    C3 -->|JNI| C4["BpBinder (C++)<br/>持有 handle"]
-    C4 --> C5["IPCThreadState<br/>调用线程"]
-  end
-  subgraph SP["服务端进程"]
-    direction BT
-    S5["IPCThreadState<br/>Binder 线程"] --> S4["JavaBBinder (C++)<br/>继承 BBinder"]
-    S4 -->|JNI| S3["Binder (Java)"]
-    S3 --> S2["AIDL Stub<br/>解包参数"]
-    S2 --> S1["服务实现"]
-  end
-  subgraph KP["内核 binder 驱动"]
-    direction LR
-    K1["binder.c<br/>事务、线程选择、对象引用"] --- K2["binder_alloc.c<br/>接收缓冲区管理"]
-  end
-  CP <-->|ioctl| KP
-  SP <-->|ioctl| KP
-</pre>
+![Binder 分层框架图：客户端和服务端并排，内核驱动在下方](/img/bill/tutorials/binder/framework.svg)
+{: .diagram}
 
 - `ProcessState` 每个进程一个，保存驱动的文件描述符和映射地址，并管理线程池。
 - `IPCThreadState` 每个线程一个，用 `mOut`、`mIn` 两个缓冲区与驱动交换命令。
@@ -83,18 +62,8 @@ flowchart TB
 | `binder_ref` | 某进程对某个 node 的引用 | `proc`、`node`、`data.desc`（即 handle） |
 | `binder_transaction` | 一次事务 | `from`、`to_proc`、`to_thread`、`buffer`、`sender_euid` |
 
-<pre class="mermaid">
-flowchart LR
-  subgraph A["客户端 binder_proc"]
-    R["binder_ref<br/>desc = handle"]
-  end
-  subgraph B["服务端 binder_proc"]
-    N["binder_node<br/>ptr / cookie"]
-    L["alloc<br/>接收缓冲区"]
-  end
-  R -->|"ref-&gt;node"| N
-  N -->|"cookie"| O["用户态 BBinder 对象"]
-</pre>
+![binder_proc、binder_ref、binder_node、binder_buffer 的关系图](/img/bill/tutorials/binder/structures.svg)
+{: .diagram}
 
 `cookie` 保存的是服务端用户态 `BBinder` 对象的地址，驱动只负责原样带回，不会解引用。客户端拿到的只有 `handle`，看不到这个地址。
 
@@ -107,9 +76,9 @@ flowchart LR
 ```cpp
 #define BINDER_VM_SIZE ((1 * 1024 * 1024) - sysconf(_SC_PAGE_SIZE) * 2)
 // ...
-        // mmap the binder, providing a chunk of virtual address space to receive transactions.
-        mVMStart = mmap(nullptr, BINDER_VM_SIZE, PROT_READ, MAP_PRIVATE | MAP_NORESERVE,
-                        opened.get(), 0);
+// mmap the binder, providing a chunk of virtual address space to receive transactions.
+mVMStart = mmap(nullptr, BINDER_VM_SIZE, PROT_READ, MAP_PRIVATE | MAP_NORESERVE,
+                opened.get(), 0);
 ```
 
 从这几行可以看出：
@@ -123,58 +92,46 @@ flowchart LR
 `mmap()` 时驱动只记录地址范围，不分配物理页。有事务到来时，[binder_alloc_new_buf](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder_alloc.c) 先从接收进程的空闲缓冲区中，按最佳匹配（best fit）找一块大小够用的，再为它补齐缺少的物理页：
 
 ```c
-	buffer = binder_alloc_new_buf_locked(alloc, next, size, is_async);
-	// ...
-	ret = binder_install_buffer_pages(alloc, buffer, size);
+buffer = binder_alloc_new_buf_locked(alloc, next, size, is_async);
+// ...
+ret = binder_install_buffer_pages(alloc, buffer, size);
 ```
 
 物理页分配后通过 [binder_page_insert](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder_alloc.c) 插入接收进程的地址空间：
 
 ```c
-	vma = lock_vma_under_rcu(mm, addr);
-	if (vma) {
-		if (binder_alloc_is_mapped(alloc))
-			ret = vm_insert_page(vma, addr, page);
-		vma_end_read(vma);
-		return ret;
-	}
+vma = lock_vma_under_rcu(mm, addr);
+if (vma) {
+    if (binder_alloc_is_mapped(alloc))
+        ret = vm_insert_page(vma, addr, page);
+    vma_end_read(vma);
+    return ret;
+}
 ```
 
 这里的 `mm` 属于接收进程。随后 [binder_alloc_copy_user_to_buffer](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder_alloc.c) 把发送进程的数据写进同一批物理页：
 
 ```c
-		page = binder_alloc_get_page(alloc, buffer,
-					     buffer_offset, &pgoff);
-		size = min_t(size_t, bytes, PAGE_SIZE - pgoff);
-		kptr = kmap_local_page(page) + pgoff;
-		ret = copy_from_user(kptr, from, size); // 唯一一次拷贝
-		kunmap_local(kptr);
+page = binder_alloc_get_page(alloc, buffer,
+                 buffer_offset, &pgoff);
+size = min_t(size_t, bytes, PAGE_SIZE - pgoff);
+kptr = kmap_local_page(page) + pgoff;
+ret = copy_from_user(kptr, from, size); // 唯一一次拷贝
+kunmap_local(kptr);
 ```
 
 页已经映射到接收进程，因此不需要再 `copy_to_user()` 搬运主体数据，驱动把缓冲区的用户态地址告诉接收方即可：
 
 ```c
-		trd->data_size = t->buffer->data_size;
-		trd->offsets_size = t->buffer->offsets_size;
-		trd->data.ptr.buffer = t->buffer->user_data;
+trd->data_size = t->buffer->data_size;
+trd->offsets_size = t->buffer->offsets_size;
+trd->data.ptr.buffer = t->buffer->user_data;
 ```
 
 `trd` 指向的 `binder_transaction_data` 是定长的描述信息，它仍通过 `copy_to_user()` 返回给接收线程。整个过程如下：
 
-<pre class="mermaid">
-flowchart LR
-  subgraph S["发送进程"]
-    A["Parcel 数据"]
-  end
-  subgraph K["内核"]
-    P["物理页<br/>属于接收进程的 binder_alloc"]
-  end
-  subgraph R["接收进程"]
-    B["mmap 区域，只读"]
-  end
-  A -->|"copy_from_user，唯一一次"| P
-  P -.->|"vm_insert_page 建立映射"| B
-</pre>
+![一次拷贝示意图：copy_from_user 写入物理页，物理页映射到接收进程](/img/bill/tutorials/binder/one-copy.svg)
+{: .diagram}
 
 “一次拷贝”只统计这一步。参数写入 `Parcel`、从 `Parcel` 反序列化出对象，都有各自的开销。同步调用的返回值走反方向，还会再拷贝一次。
 
@@ -183,7 +140,7 @@ flowchart LR
 oneway 事务能用的空间只有一半，驱动在初始化时就划定了配额：
 
 ```c
-	alloc->free_async_space = alloc->buffer_size / 2;
+alloc->free_async_space = alloc->buffer_size / 2;
 ```
 
 这样即使 oneway 调用堆积，也会给同步调用留出空间。
@@ -195,19 +152,19 @@ oneway 事务能用的空间只有一半，驱动在初始化时就划定了配�
 `Parcel` 里的整数、字符串原样拷贝即可，Binder 对象则不行：它在服务端是一个地址，在客户端必须是 `handle`。`Parcel` 用一个 offsets 数组记录这类对象的位置，驱动拷贝时逐个处理，见 [binder_translate_binder](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c)：
 
 ```c
-	node = binder_get_node(proc, fp->binder);
-	if (!node) {
-		node = binder_new_node(proc, fp);
-		// ...
-	}
-	// ...
-	ret = binder_inc_ref_for_node(target_proc, node,
-			fp->hdr.type == BINDER_TYPE_BINDER,
-			&thread->todo, &rdata);
-	// ...
-		fp->hdr.type = BINDER_TYPE_HANDLE;
-	// ...
-	fp->handle = rdata.desc;
+node = binder_get_node(proc, fp->binder);
+if (!node) {
+    node = binder_new_node(proc, fp);
+    // ...
+}
+// ...
+ret = binder_inc_ref_for_node(target_proc, node,
+        fp->hdr.type == BINDER_TYPE_BINDER,
+        &thread->todo, &rdata);
+// ...
+fp->hdr.type = BINDER_TYPE_HANDLE;
+// ...
+fp->handle = rdata.desc;
 ```
 
 发送方第一次传出某个 Binder 对象时，驱动为它创建 `binder_node`；接着在目标进程中查找或创建 `binder_ref`，并把数据中的地址改写成目标进程的 `handle`。
@@ -227,7 +184,7 @@ oneway 事务能用的空间只有一半，驱动在初始化时就划定了配�
 系统服务用 `Binder.getCallingUid()` 判断调用者。这个值不在 `Parcel` 里，而是驱动在 [binder_transaction](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c) 中写入的：
 
 ```c
-	t->sender_euid = current_euid();
+t->sender_euid = current_euid();
 ```
 
 `binder_transaction()` 运行在发起调用的线程上，`current_euid()` 取到的就是调用进程的 EUID，App 改不了。
@@ -235,9 +192,9 @@ oneway 事务能用的空间只有一半，驱动在初始化时就划定了配�
 服务端线程收到事务后，[IPCThreadState::executeCommand](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 将它保存到线程对应的 `IPCThreadState`，处理完再恢复成原来的值：
 
 ```cpp
-            mCallingPid = tr.sender_pid;
-            // ...
-            mCallingUid = tr.sender_euid;
+mCallingPid = tr.sender_pid;
+// ...
+mCallingUid = tr.sender_euid;
 ```
 
 使用时注意两点：
@@ -259,15 +216,8 @@ sp<IBinder> ProcessState::getContextObject(const sp<IBinder>& /*caller*/)
 
 系统服务启动时调用 `addService()`，向 ServiceManager 注册名字和 Binder 对象；客户端用 `getService()` 按名字查询，得到自己进程内可用的 `handle`。注册和查询本身也是 Binder 调用。
 
-<pre class="mermaid">
-flowchart TB
-  S[服务端] -->|addService| M[ServiceManager，handle 0]
-  C[客户端] -->|getService| M
-  C -->|transact| D[Binder 驱动]
-  D --> S
-</pre>
-
-图中省略了注册和查询经过驱动的部分。
+![服务端注册、客户端查询并调用服务的关系图](/img/bill/tutorials/binder/service-manager.svg)
+{: .diagram}
 
 App 通过 `bindService()` 使用的 Service 不在 ServiceManager 中注册，它的 Binder 对象由 AMS 转交给客户端，这部分在应用启动篇分析。
 

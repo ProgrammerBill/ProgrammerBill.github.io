@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img"><title>Binder 驱动的数据结构关系</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="8" y="8" width="374" height="304" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="22" y="31" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">客户端在驱动中的数据</text>
+<rect x="418" y="8" width="374" height="304" rx="10" fill="#ecf8f1" stroke="#93cfae"/>
+<text x="432" y="31" font-size="14" fill="#0b6e4f" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">服务端在驱动中的数据</text>
+<rect x="26" y="46" width="160" height="126" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="38" y="66" font-size="13" fill="#1d4ed8" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_proc</text>
+<path d="M26,75 L186,75" fill="none" stroke="#9dbcf5" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="38" y="92" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">refs_by_desc</text>
+<text x="38" y="114" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">threads</text>
+<text x="38" y="136" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">todo</text>
+<text x="38" y="158" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">alloc</text>
+<rect x="206" y="46" width="158" height="82" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="218" y="66" font-size="13" fill="#1d4ed8" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_ref</text>
+<path d="M206,75 L364,75" fill="none" stroke="#9dbcf5" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="218" y="92" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">data.desc</text>
+<text x="218" y="114" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">node</text>
+<rect x="206" y="190" width="158" height="82" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="218" y="210" font-size="13" fill="#1d4ed8" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_thread</text>
+<path d="M206,219 L364,219" fill="none" stroke="#9dbcf5" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="218" y="236" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">transaction_stack</text>
+<text x="218" y="258" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">todo</text>
+<rect x="436" y="46" width="150" height="126" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="448" y="66" font-size="13" fill="#0b6e4f" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_node</text>
+<path d="M436,75 L586,75" fill="none" stroke="#93cfae" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="448" y="92" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">proc</text>
+<text x="448" y="114" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">ptr</text>
+<text x="448" y="136" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">cookie</text>
+<text x="448" y="158" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">async_todo</text>
+<rect x="620" y="46" width="154" height="126" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="632" y="66" font-size="13" fill="#0b6e4f" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_proc</text>
+<path d="M620,75 L774,75" fill="none" stroke="#93cfae" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="632" y="92" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">nodes</text>
+<text x="632" y="114" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">waiting_threads</text>
+<text x="632" y="136" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">todo</text>
+<text x="632" y="158" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">alloc</text>
+<rect x="620" y="206" width="154" height="82" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="632" y="226" font-size="13" fill="#0b6e4f" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_buffer</text>
+<path d="M620,235 L774,235" fill="none" stroke="#93cfae" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="632" y="252" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">user_data</text>
+<text x="632" y="274" font-size="12" fill="#1f2937" text-anchor="start" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">data_size</text>
+<path d="M186,87 L204,87" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M186,109 L196,109 L196,205 L204,205" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M364,109 L400,109 L400,66 L434,66" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M586,87 L603,87 L603,66 L618,66" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<path d="M697,172 L697,204" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<text x="285" y="150" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">desc 就是 handle</text>
+<path d="M8,340 L792,340" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="12" y="332" font-size="12" fill="#5b6472" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">内核态</text>
+<text x="12" y="357" font-size="12" fill="#5b6472" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">用户态</text>
+<rect x="436" y="372" width="150" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="511.0" y="392.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">BBinder</text>
+<text x="511.0" y="409.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">服务端对象</text>
+<rect x="620" y="372" width="154" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="697.0" y="392.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">mmap 区域</text>
+<text x="697.0" y="409.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">只读</text>
+<rect x="206" y="372" width="158" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="285.0" y="392.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">BpBinder</text>
+<text x="285.0" y="409.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">持有 handle</text>
+<path d="M511,172 L511,370" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<path d="M697,288 L697,370" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="484.6" y="251" width="52.8" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="511" y="264" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">cookie</text>
+<rect x="680.3" y="315" width="33.5" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="697" y="328" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">映射</text></svg>

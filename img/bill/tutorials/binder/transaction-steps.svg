@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 402" width="800" height="402" role="img"><title>binder_transaction 处理请求的步骤</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><path d="M34,36 L34,364" fill="none" stroke="#f2b98a" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="34" cy="35" r="14" fill="#b4490a"/>
+<text x="34" y="40" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">1</text>
+<rect x="66" y="14" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="40.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">创建 binder_transaction</text>
+<text x="356" y="40" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">写入 sender_euid、code、flags</text>
+<circle cx="34" cy="89" r="14" fill="#b4490a"/>
+<text x="34" y="94" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">2</text>
+<rect x="66" y="68" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="94.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_get_ref_olocked</text>
+<text x="356" y="94" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">由 handle 找到 binder_ref，再得到 node 和目标进程</text>
+<circle cx="34" cy="143" r="14" fill="#b4490a"/>
+<text x="34" y="148" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">3</text>
+<rect x="66" y="122" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="148.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">security_binder_transaction</text>
+<text x="356" y="148" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">SELinux 检查两个进程能否通信</text>
+<circle cx="34" cy="197" r="14" fill="#b4490a"/>
+<text x="34" y="202" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">4</text>
+<rect x="66" y="176" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="202.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_alloc_new_buf</text>
+<text x="356" y="202" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">在目标进程的接收区分配缓冲区</text>
+<circle cx="34" cy="251" r="14" fill="#b4490a"/>
+<text x="34" y="256" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">5</text>
+<rect x="66" y="230" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="256.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">拷贝数据</text>
+<text x="356" y="256" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">转换其中的 Binder 对象和文件描述符</text>
+<circle cx="34" cy="305" r="14" fill="#b4490a"/>
+<text x="34" y="310" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">6</text>
+<rect x="66" y="284" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="310.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">压入 transaction_stack</text>
+<text x="356" y="310" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">回复时据此找回等待的线程</text>
+<circle cx="34" cy="359" r="14" fill="#b4490a"/>
+<text x="34" y="364" font-size="13" fill="#fff" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">7</text>
+<rect x="66" y="338" width="270" height="42" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="201.0" y="364.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">binder_proc_transaction</text>
+<text x="356" y="364" font-size="13.5" fill="#1f2937" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">选择线程，事务入队并唤醒</text></svg>

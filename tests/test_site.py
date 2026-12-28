@@ -82,6 +82,25 @@ def gitalk_id(html: str) -> str:
     return re.search(r"new Gitalk\(\{\s*id: '([^']*)'", html)[1]
 
 
+class HeaderImageTest(unittest.TestCase):
+    def test_car_banner(self):
+        for page in ("android/index.html", "archive/index.html"):
+            html = read(page)
+            self.assertIn("/img/bill/xrv-night.jpg", html)
+            self.assertIn("header-banner", html)
+            credit = elements(html, "div", "header-img-credit")[0]
+            for text in ("Dinkun Chen", "commons.wikimedia.org", "creativecommons.org/licenses/by-sa/4.0"):
+                self.assertIn(text, credit)
+        self.assertTrue((SITE / "img/bill/xrv-night.jpg").is_file())
+
+
+class TutorialImageTest(unittest.TestCase):
+    def test_images_in_tutorials_exist(self):
+        for src in (ROOT / "_tutorials").rglob("*.md"):
+            for path in re.findall(r"!\[[^\]]+\]\(/([^)]+)\)", src.read_text(encoding="utf-8")):
+                self.assertTrue((SITE / path).is_file(), path)
+
+
 class TutorialLayoutTest(unittest.TestCase):
     """Uses scripts/build_site.sh --fixtures: overview and hands-on published, trace-a-call a draft."""
 
@@ -110,6 +129,10 @@ class TutorialLayoutTest(unittest.TestCase):
         self.assertIn("flowchart LR", elements(html, "pre", "mermaid")[0])
         for page in ("index.html", "android/index.html", "2019/05/21/binder-driver/index.html"):
             self.assertNotIn("mermaid", read(page))
+
+    def test_code_highlight_script(self):
+        self.assertIn("/js/tutorial-code.js", fixture("binder/overview"))
+        self.assertTrue((SITE / "js/tutorial-code.js").is_file())
 
     def test_open_source_notice(self):
         for key in ("binder/overview", "binder/hands-on"):

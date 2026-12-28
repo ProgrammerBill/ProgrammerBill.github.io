@@ -91,7 +91,37 @@
 {% endif %}
 
 {% if include.type == 'page' %}
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
+{% if page.header-class == 'header-banner' %}
+<style type="text/css">
+  /* Wide picture with the subject on the right: keep the title clear of it. */
+  header.intro-header.header-banner { background-position: 100% 70%; }
+  header.header-banner { position: relative; }
+  .header-banner .header-img-credit { position: absolute; right: 12px; bottom: 6px; z-index: 2; color: #fff; opacity: .7; font-size: 11px; }
+  .header-banner .header-img-credit a { color: inherit; text-decoration: underline; }
+  .header-banner .site-heading { padding: 90px 0 230px !important; text-align: left; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+  @media only screen and (max-width: 767px) {
+    /* Title on top, car below; the fade hides the upper edge of the picture. */
+    header.intro-header.header-banner { background-size: auto 270px; background-position: 100% 100%; background-color: #0b0918; }
+    .header-banner::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 230px; background: linear-gradient(#0b0918 58%, rgba(11,9,24,0)); }
+    .header-banner .container { position: relative; }
+    .header-banner .site-heading h1 { font-size: 38px; }
+  }
+  @media only screen and (min-width: 768px) and (max-width: 991px) {
+    .header-banner .site-heading { padding: 130px 0 210px !important; }
+    .header-banner .site-heading h1 { font-size: 42px; }
+    .navbar-custom .nav li a { padding-left: 10px; padding-right: 10px; }
+  }
+  @media only screen and (min-width: 992px) {
+    .header-banner .site-heading { padding: 170px 0 150px !important; }
+    .header-banner .site-heading h1 { font-size: 60px; }
+    .header-banner .container > .row > div { margin-left: 0; width: 45%; }
+  }
+</style>
+{% endif %}
+<header class="intro-header{% if page.header-class %} {{ page.header-class }}{% endif %}" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
+  {% if page.header-class == 'header-banner' %}
+  <div class="header-img-credit">图片改自 <a href="https://commons.wikimedia.org/wiki/File:HONDA_XR-V_(HONDA_VEZEL_HR-V_(RU)_)_China_(12).jpg">Dinkun Chen 的照片</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a></div>
+  {% endif %}
   <div class="container">
     <div class="row">
       <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">

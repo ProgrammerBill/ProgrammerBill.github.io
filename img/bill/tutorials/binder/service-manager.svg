@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" width="800" height="250" role="img"><title>通过 ServiceManager 注册和查询服务</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="30" y="96" width="180" height="58" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="120.0" y="122.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">客户端</text>
+<text x="120.0" y="139.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">BpBinder(handle)</text>
+<rect x="300" y="16" width="200" height="58" rx="6" fill="#fff" stroke="#cfd5de" stroke-width="1.3"/>
+<text x="400.0" y="42.0" font-size="12.5" fill="#475569" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">ServiceManager</text>
+<text x="400.0" y="59.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">handle 固定为 0</text>
+<rect x="590" y="96" width="180" height="58" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="680.0" y="122.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">服务端</text>
+<text x="680.0" y="139.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">BBinder</text>
+<path d="M680,96 L680,45 L502,45" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<path d="M120,96 L120,45 L298,45" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M210,125 L588,125" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.2" y="34" width="95.6" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="596" y="47" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">1 addService</text>
+<rect x="156.2" y="34" width="95.6" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="204" y="47" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">2 getService</text>
+<rect x="359.4" y="114" width="81.3" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="400" y="127" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">3 transact</text>
+<rect x="30" y="196" width="740" height="46" rx="10" fill="#fff4e8" stroke="#f2b98a"/>
+<text x="44" y="219" font-size="14" fill="#b4490a" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">binder 驱动</text>
+<text x="400" y="224" font-size="13" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">以上三种调用都是 Binder 事务，都经过驱动</text>
+<path d="M120,158 L120,194" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#a64748b)"/>
+<path d="M400,142 L400,194" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#a64748b)"/>
+<path d="M680,158 L680,194" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#a64748b)"/></svg>

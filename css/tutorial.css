@@ -35,6 +35,25 @@
 .tutorial-body summary { display: list-item; cursor: pointer; }
 .tutorial-body table { display: block; max-width: 100%; overflow-x: auto; }
 .tutorial-body .highlight, .tutorial-body pre { margin-left: 0; margin-right: 0; max-width: 100%; overflow-x: auto; }
+/* Code: brighter comments, no ligatures (-> and != stay as written). */
+.tutorial-body .highlight, .tutorial-body .highlight pre { background: #1e2430; }
+.tutorial-body .highlight { border-radius: 6px; color: #d7dce5; font-size: 14px; }
+.tutorial-body .highlight pre { line-height: 1.65; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.tutorial-body .rouge-gutter pre { padding: 0 12px 0 0; color: #5f6b80; text-align: right; user-select: none; }
+.tutorial-body .rouge-code pre { padding: 0; }
+.tutorial-body .highlight .n, .tutorial-body .highlight .p, .tutorial-body .highlight .na { color: #d7dce5; }
+.tutorial-body .highlight .k, .tutorial-body .highlight .kd, .tutorial-body .highlight .kr { color: #d291f0; }
+.tutorial-body .highlight .kt, .tutorial-body .highlight .nc { color: #f0c674; }
+.tutorial-body .highlight .nf { color: #6cb6ff; }
+.tutorial-body .highlight .no { color: #ff9e64; }
+.tutorial-body .highlight .o { color: #7fd4dc; }
+.tutorial-body .highlight .mi, .tutorial-body .highlight .kc, .tutorial-body .highlight .nb { color: #ff9e64; }
+.tutorial-body .highlight .s { color: #a5d6a7; }
+.tutorial-body .highlight .cp { color: #d291f0; }
+.tutorial-body .highlight .nd { color: #f0c674; }
+.tutorial-body .highlight .c1, .tutorial-body .highlight .cm { color: #8b98ad; font-style: normal; }
+.tutorial-body .diagram { margin: 20px 0; padding: 12px; border: 1px solid #ddd; border-radius: 6px; background: #fff; overflow-x: auto; }
+.tutorial-body .diagram img { display: block; width: 100%; min-width: 640px; max-width: 840px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; }
 .tutorial-body .mermaid { padding: 16px; border: 1px solid #ddd; background: #fff; overflow-x: auto; }
 .tutorial-body .mermaid svg { display: block; margin: 0 auto; }
 .chapter-nav { display: flex; justify-content: space-between; gap: 16px; margin: 48px 0 32px; }

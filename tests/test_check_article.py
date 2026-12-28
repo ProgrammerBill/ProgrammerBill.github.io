@@ -35,6 +35,14 @@ class CheckTextTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("图", problems[0])
 
+    def test_svg_counts_as_a_diagram(self):
+        svg = "![框架图](/img/bill/tutorials/binder/framework.svg)\n"
+        self.assertEqual(check_text(article().replace(DIAGRAM, svg)), [])
+
+    def test_indented_code_is_reported(self):
+        for code in ("    a();\n    b();\n", "a();\n\tb();\n"):
+            self.assertEqual(len(check_text(article(f"```c\n{code}```\n"))), 1, code)
+
     def test_code_block_limit_is_20_lines(self):
         self.assertEqual(check_text(article(block(20))), [])
         self.assertIn("21", check_text(article(block(21)))[0])

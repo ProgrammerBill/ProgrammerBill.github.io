@@ -48,10 +48,13 @@ def check_text(text: str) -> list[str]:
     for name in SECTIONS:
         if not any(name in h for h in headings):
             problems.append(f"缺少小节：{name}")
-    if '<pre class="mermaid">' not in text:
+    if '<pre class="mermaid">' not in text and not re.search(r"!\[[^\]]+\]\([^)]+\.svg\)", text):
         problems.append("缺少通路图或框架图")
     for m in FENCE.finditer(text):
         lines = m[1].count("\n")
+        body = [line for line in m[1].splitlines() if line.strip()]
+        if "\t" in m[1] or (body and all(line.startswith(" ") for line in body)):
+            problems.append(f"代码块整体缩进或含制表符：{body[0].strip()}")
         if lines > MAX_CODE_LINES:
             problems.append(f"代码块 {lines} 行，超过 {MAX_CODE_LINES} 行：{m[1].splitlines()[0]}")
     for label, url in SOURCE_LINK.findall(text):
