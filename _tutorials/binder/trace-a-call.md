@@ -3,7 +3,6 @@ title: Binder 通信流程：一次 AIDL 调用的完整通路
 summary: 沿 add(2, 3) 分析 Java、JNI、libbinder 和驱动的代码，以及线程的睡眠与唤醒。
 date: 2026-12-28
 aosp: android-16.0.0_r4
-published: false
 ---
 
 ## 1. 背景
