@@ -55,6 +55,8 @@ layout: default
           </ol>
         </details>
 
+        {% include donate.html %}
+
         <hr style="visibility: hidden;">
         <ul class="pager">
           {% if prev_doc %}<li class="previous"><a class="chapter-prev" href="{{ site.baseurl }}{{ prev_doc.url }}">Previous<br><span>{{ prev_doc.title }}</span></a></li>{% endif %}

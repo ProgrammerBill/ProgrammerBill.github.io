@@ -35,6 +35,8 @@ layout: default
 
 				{{ content }}
 
+                {% unless page.life == true %}{% include donate.html %}{% endunless %}
+
                 <hr style="visibility: hidden;">
                 <ul class="pager">
                     {% if page.previous.url %}

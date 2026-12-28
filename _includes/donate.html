@@ -1,0 +1,32 @@
+{% if site.donate.size > 0 %}
+<link rel="stylesheet" href="{{ site.baseurl }}/css/donate.css">
+<section class="donate" aria-label="支持作者">
+  <p class="donate-title">支持作者</p>
+  <p>如果这些文章对你有帮助，欢迎随意打赏。完全自愿，所有内容都免费阅读。</p>
+  <ul>
+    {% for item in site.donate %}
+    <li>
+      {% if item.qr %}<img src="{{ site.baseurl }}{{ item.qr }}" alt="{{ item.name }}收款码" width="160" height="160" loading="lazy">{% endif %}
+      <strong>{{ item.name }}</strong>
+      {% if item.address %}
+      {% if item.network %}<span class="donate-network">仅限 {{ item.network }} 网络，转错网络无法找回</span>{% endif %}
+      <code>{{ item.address | escape }}</code>
+      <button type="button" class="donate-copy" hidden>复制地址</button>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<script>
+  if (navigator.clipboard) {
+    document.querySelectorAll('.donate-copy').forEach(function (button) {
+      button.hidden = false;
+      button.addEventListener('click', function () {
+        navigator.clipboard.writeText(button.parentNode.querySelector('code').textContent).then(
+          function () { button.textContent = '已复制'; },
+          function () { button.textContent = '复制失败，请手动选择'; });
+      });
+    });
+  }
+</script>
+{% endif %}

@@ -87,6 +87,12 @@ gitalk:
   id: 'page.date'
 
 
+# Donations: shown under articles, in the footer and on /donate/. Empty hides them all.
+# Each entry: name, and either address (with network) or qr, or both. Example:
+#   - {name: 微信赞赏, qr: /img/bill/donate/wechat.png}
+#   - {name: USDT, network: TRON（TRC20）, address: "T...", qr: /img/bill/donate/usdt.png}
+donate: []
+
 # Analytics settings
 # Baidu Analytics
 # ba_track_id: [your track id]

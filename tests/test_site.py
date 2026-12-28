@@ -123,6 +123,32 @@ class ServiceWorkerTest(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
+class DonateTest(unittest.TestCase):
+    """The fixtures build sets one donation method; the real config decides the live site."""
+    ADDRESS = "0xTEST0000000000000000000000000000000000"
+
+    def test_shown_when_configured(self):
+        for path in ("2019/05/21/binder-driver/index.html", "android/binder/overview/index.html", "donate/index.html"):
+            html = (FIXTURES / path).read_text(encoding="utf-8")
+            self.assertEqual(html.count(f"<code>{self.ADDRESS}</code>"), 1, path)
+            self.assertIn("测试网络", html)
+            self.assertIn('href="/donate/"', html)
+
+    def test_not_on_personal_posts(self):
+        for src in (ROOT / "_posts").rglob("*.md"):
+            if "\nlife: true" in src.read_text(encoding="utf-8", errors="replace"):
+                y, m, d, slug = src.stem.split("-", 3)
+                page = FIXTURES / y / m / d / slug / "index.html"
+                if page.exists():
+                    self.assertNotIn('class="donate"', page.read_text(encoding="utf-8"), src.name)
+
+    def test_hidden_when_not_configured(self):
+        config = (ROOT / "_config.yml").read_text(encoding="utf-8")
+        if "\ndonate: []" in config:
+            self.assertNotIn('class="donate"', read("2019/05/21/binder-driver/index.html"))
+            self.assertNotIn('href="/donate/"', read("index.html"))
+
+
 class TutorialImageTest(unittest.TestCase):
     def test_images_in_tutorials_exist(self):
         for src in (ROOT / "_tutorials").rglob("*.md"):

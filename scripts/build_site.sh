@@ -15,6 +15,7 @@ if [[ "${1:-}" == "--fixtures" ]]; then
   tar -C "$root" --exclude=./.git --exclude=./_site --exclude=./_site_fixtures \
     --exclude=./.superpowers --exclude=./_tutorials -cf - . | tar -C "$src" -xf -
   cp -r "$root/tests/fixtures/tutorials" "$src/_tutorials"
+  sed -i -E 's/^donate:.*/donate: [{name: 测试币, network: 测试网络, address: "0xTEST0000000000000000000000000000000000", qr: \/img\/icon_wechat.png}]/; /^donate:/,/^$/{/^  - /d}' "$src/_config.yml"
 fi
 
 mkdir -p "$out"
