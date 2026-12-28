@@ -60,6 +60,7 @@ layout: default
           <span class="aosp-version">源码版本 {{ page.aosp | default: site.aosp_version }}</span>
           <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y-%m-%d" }}</time>
         </p>
+        <p class="source-notice">本文是基于开源代码的学习研究，不涉及任何厂商的非公开代码。引用的代码来自 <a href="https://source.android.com/">AOSP</a>（{{ page.aosp | default: site.aosp_version }}）和 <a href="https://android.googlesource.com/kernel/common/+/{{ site.kernel_commit }}">Android 通用内核</a>（{{ site.kernel_branch }}，提交 {{ site.kernel_commit | slice: 0, 12 }}），版权归原作者所有，许可证以各源文件声明为准，主要为 Apache License 2.0 和 GPL-2.0。文中有删减和中文注释，厂商设备上的实现可能不同。</p>
       </header>
 
       <div class="tutorial-body">
@@ -80,7 +81,11 @@ layout: default
 <script src="{{ site.baseurl }}/js/vendor/mermaid.min.js"></script>
 <script>
   if (window.mermaid) {
-    mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'neutral',
+      flowchart: { rankSpacing: 28, nodeSpacing: 28, wrappingWidth: 280, subGraphTitleMargin: { top: 6, bottom: 12 } }
+    });
     // Shrink wide diagrams to 75% at most; past that they scroll in place.
     mermaid.run().then(function () {
       document.querySelectorAll('.tutorial .mermaid svg').forEach(function (svg) {

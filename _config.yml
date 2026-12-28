@@ -60,6 +60,8 @@ comments: true
 
 # Android tutorials: ordering lives in _data/android_roadmap.yml
 aosp_version: android-16.0.0_r4
+kernel_branch: android16-6.12
+kernel_commit: e7bfa0cef142bfc8d0d7da32134301e3d6f80098
 collections:
   tutorials:
     output: true

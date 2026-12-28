@@ -14,7 +14,7 @@ order: 0
       <h2>读懂 Android</h2>
       <p>写给<strong>写过简单 App、但没读过系统源码</strong>的开发者。学完后，你应该能自己打开 AOSP 源码，读懂一个重要模块。</p>
       <p>前两个阶段建议按顺序学，之后可以按兴趣挑选。</p>
-      <p class="roadmap-note">源码以 <code>{{ site.aosp_version }}</code> 为准。本系列由 AI 协助写作，经人工核对后发布；发现错误欢迎在文章下留言。</p>
+      <p class="roadmap-note">本系列是基于开源代码的学习研究，源码以 AOSP <code>{{ site.aosp_version }}</code> 和 Android 通用内核 <code>{{ site.kernel_branch }}</code> 为准，不涉及任何厂商的非公开代码。文章由 AI 协助写作，经人工核对后发布；发现错误欢迎在文章下留言。</p>
 
       {% for stage in site.data.android_roadmap %}
       <section class="stage" id="{{ stage.id }}">

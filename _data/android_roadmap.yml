@@ -12,11 +12,11 @@
   question: 进程之间怎么对话？
   chapters:
     - {module: Handler, title: Handler 与消息循环, key: handler/message-loop}
-    - {module: Binder, title: 为什么需要 Binder, key: binder/overview}
-    - {module: Binder, title: 跟踪一次 AIDL 调用, key: binder/trace-a-call}
-    - {module: Binder, title: 亲手看到 Binder, key: binder/hands-on}
-    - {module: Binder, title: Binder 出问题时, key: binder/troubleshooting}
-    - {module: JNI, title: JNI：Java 与 C++ 的桥, key: jni/bridge}
+    - {module: Binder, title: Binder 概述：框架、内存映射与调用者身份, key: binder/overview}
+    - {module: Binder, title: Binder 通信流程：一次 AIDL 调用的完整通路, key: binder/trace-a-call}
+    - {module: Binder, title: Binder 实验：用日志和 Perfetto 观察调用, key: binder/hands-on}
+    - {module: Binder, title: Binder 常见异常分析, key: binder/troubleshooting}
+    - {module: JNI, title: JNI 调用机制, key: jni/bridge}
 - id: boot
   title: 启动
   question: 按下电源键后发生了什么？
@@ -27,7 +27,7 @@
   title: 应用
   question: 点一下图标，App 怎么打开？
   chapters:
-    - {module: 应用启动, title: 点击图标之后, key: app-launch/overview}
+    - {module: 应用启动, title: 应用启动流程概述, key: app-launch/overview}
     - {module: 应用启动, title: 跟踪一次 Activity 启动, key: app-launch/trace-a-launch}
     - {module: 应用启动, title: 测量并观察启动过程, key: app-launch/hands-on}
     - {module: 应用管理, title: PMS 与应用安装, key: apps/package-manager}
@@ -36,11 +36,11 @@
   title: 交互
   question: 一次触摸怎么变成画面？
   chapters:
-    - {module: Input, title: 触摸事件从哪里来, key: input/overview}
+    - {module: Input, title: Input 系统概述, key: input/overview}
     - {module: Input, title: 跟踪一次触摸的分发, key: input/trace-a-touch}
     - {module: 窗口与绘制, title: WMS 与 View 的绘制, key: window/wms-and-views}
-    - {module: SurfaceFlinger, title: 画面是怎样合成的, key: surfaceflinger/overview}
-    - {module: SurfaceFlinger, title: 跟踪一帧的旅程, key: surfaceflinger/trace-a-frame}
+    - {module: SurfaceFlinger, title: SurfaceFlinger 合成机制概述, key: surfaceflinger/overview}
+    - {module: SurfaceFlinger, title: 一帧画面的渲染与合成流程, key: surfaceflinger/trace-a-frame}
 - id: media
   title: 专题
   question: 声音和影像怎么到硬件？
@@ -48,6 +48,6 @@
     - {module: 音频, title: Android 音频全景, key: audio/overview}
     - {module: 音频, title: 从 AudioTrack 到扬声器, key: audio/trace-playback}
     - {module: 音频, title: 观察并测量音频链路, key: audio/hands-on}
-    - {module: 音频, title: 音频出问题时, key: audio/troubleshooting}
-    - {module: Camera, title: Camera 的一次取景, key: camera/preview}
+    - {module: 音频, title: 音频常见问题分析, key: audio/troubleshooting}
+    - {module: Camera, title: Camera 预览流程, key: camera/preview}
     - {module: Codec2, title: Codec2 与编解码, key: codec2/overview}

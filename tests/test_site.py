@@ -111,6 +111,13 @@ class TutorialLayoutTest(unittest.TestCase):
         for page in ("index.html", "android/index.html", "2019/05/21/binder-driver/index.html"):
             self.assertNotIn("mermaid", read(page))
 
+    def test_open_source_notice(self):
+        for key in ("binder/overview", "binder/hands-on"):
+            notice = elements(fixture(key), "p", "source-notice")[0]
+            for text in ("开源代码", "android-16.0.0_r4", "android16-6.12", "Apache License 2.0", "GPL-2.0"):
+                self.assertIn(text, notice)
+        self.assertIn("开源代码", elements(read("android/index.html"), "p", "roadmap-note")[0])
+
     def test_version_badge(self):
         self.assertIn("android-16.0.0_r4", elements(fixture("binder/overview"), "span", "aosp-version")[0])
 

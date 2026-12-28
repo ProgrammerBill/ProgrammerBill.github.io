@@ -16,8 +16,10 @@
 .tutorial { padding-top: 90px; }
 .tutorial h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.35; }
 .tutorial-summary { margin: 0 0 12px; color: #555; font-size: 18px; }
-.tutorial-meta { margin-bottom: 32px; color: #666; font-size: 14px; }
+.tutorial-meta { margin-bottom: 16px; color: #666; font-size: 14px; }
 .tutorial-meta .aosp-version { margin-right: 12px; padding: 2px 8px; border: 1px solid #0b6e4f; border-radius: 3px; color: #0b6e4f; }
+.tutorial .source-notice { margin: 0 0 32px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 4px; color: #666; font-size: 14px; line-height: 1.7; }
+.tutorial .source-notice a { color: #0b6e4f; }
 .tutorial .chapters { margin-bottom: 24px; font-size: 14px; line-height: 1.5; }
 .tutorial .chapters summary { display: list-item; cursor: pointer; font-weight: 600; }
 .tutorial .chapters ol { margin: 10px 0; padding-left: 20px; }
@@ -34,7 +36,7 @@
 .tutorial-body table { display: block; max-width: 100%; overflow-x: auto; }
 .tutorial-body .highlight, .tutorial-body pre { margin-left: 0; margin-right: 0; max-width: 100%; overflow-x: auto; }
 .tutorial-body .mermaid { padding: 16px; border: 1px solid #ddd; background: #fff; overflow-x: auto; }
-.tutorial-body .mermaid svg { display: block; }
+.tutorial-body .mermaid svg { display: block; margin: 0 auto; }
 .chapter-nav { display: flex; justify-content: space-between; gap: 16px; margin: 48px 0 32px; }
 .chapter-nav .chapter-next { margin-left: auto; text-align: right; }
 @media (min-width: 992px) {

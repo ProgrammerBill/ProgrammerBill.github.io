@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a tutorial article: required sections, code block size, source links.
+"""Check a tutorial article: required sections, a diagram, code block size, source links.
 
 cs.android.com is a web app that may answer 200 for files that do not exist, so
 links are resolved to android.googlesource.com and the file is searched for the
@@ -15,7 +15,7 @@ from collections.abc import Callable
 
 AOSP_TAG = "android-16.0.0_r4"
 KERNEL_COMMIT = "e7bfa0cef142bfc8d0d7da32134301e3d6f80098"
-SECTIONS = ("读完你能回答", "前置知识", "常见误解", "自测", "延伸阅读")
+SECTIONS = ("背景", "小结", "参考")
 MAX_CODE_LINES = 20
 
 FENCE = re.compile(r"^[ \t]*```[^\n]*\n(.*?)^[ \t]*```[ \t]*$", re.S | re.M)
@@ -48,6 +48,8 @@ def check_text(text: str) -> list[str]:
     for name in SECTIONS:
         if not any(name in h for h in headings):
             problems.append(f"缺少小节：{name}")
+    if '<pre class="mermaid">' not in text:
+        problems.append("缺少通路图或框架图")
     for m in FENCE.finditer(text):
         lines = m[1].count("\n")
         if lines > MAX_CODE_LINES:

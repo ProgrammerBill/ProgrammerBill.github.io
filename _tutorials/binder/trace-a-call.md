@@ -1,14 +1,16 @@
 ---
-title: 跟踪一次 AIDL 调用
-summary: 从客户端的一行 add(2, 3) 出发，穿过内核，走到服务端，再带着 5 回来。
+title: Binder 通信流程：一次 AIDL 调用的完整通路
+summary: 沿 add(2, 3) 分析 Java、JNI、libbinder 和驱动的代码，以及线程的睡眠与唤醒。
 date: 2026-12-28
 aosp: android-16.0.0_r4
 published: false
 ---
 
-上一篇建立了整体印象，这一篇只做一件事：盯住一次调用，看它依次经过哪些代码。
+## 1. 背景
 
-我们的例子是一个加法。Service 用 `android:process=":remote"` 放在独立进程，接口用 AIDL 描述：
+[上一篇](/android/binder/overview/)介绍了 Binder 的分层和驱动数据结构。本文以一次同步的 AIDL 调用为例，分析从客户端 `Stub.Proxy` 到服务端实现、再返回结果的完整代码通路。
+
+示例的 Service 通过 `android:process=":remote"` 运行在独立进程，接口如下：
 
 ```java
 interface IDemoService {
@@ -17,48 +19,70 @@ interface IDemoService {
 }
 ```
 
-客户端执行 `service.add(2, 3)`，得到 `5`。中间发生了什么？
+客户端执行 `service.add(2, 3)`，得到 `5`。本文从客户端已经拿到 `IDemoService` 代理开始，`bindService()` 的过程在应用启动篇分析。
 
-## 读完你能回答
+## 2. 整体通路
 
-1. 调用 `add()` 之后，客户端的线程在等什么？
-2. 服务端的 `add()` 在哪个线程上执行？
-3. 返回值 `5` 是怎么回来的？
+### 2.1 调用栈
 
-## 前置知识
+进程内的箭头是请求方向，跨越用户态和内核的命令都通过 `ioctl(BINDER_WRITE_READ)` 交换。回复也走 `binder_transaction()`，但直接唤醒原来的调用线程，不经过 `binder_proc_transaction()`：
 
-- 读过[为什么需要 Binder](/android/binder/overview/)，知道客户端、服务端和 Binder 驱动各做什么。
-- 会出现少量 C++ 和内核代码。看不懂语法没关系，每段都会说明它在做什么。
+<pre class="mermaid">
+flowchart TB
+  subgraph CP["客户端进程：调用线程"]
+    direction TB
+    A1["IDemoService.Stub.Proxy.add"] --> A2["BinderProxy.transact"]
+    A2 -->|JNI| A3["android_os_BinderProxy_transact"]
+    A3 --> A4["BpBinder::transact"]
+    A4 --> A5["IPCThreadState::transact"]
+    A5 --> A6["waitForResponse<br/>talkWithDriver"]
+  end
+  subgraph SP["服务端进程：Binder 线程"]
+    direction BT
+    C1["IPCThreadState::executeCommand"] --> C2["BBinder::transact"]
+    C2 --> C3["JavaBBinder::onTransact"]
+    C3 -->|JNI| C4["Binder.execTransact"]
+    C4 --> C5["IDemoService.Stub.onTransact"]
+    C5 --> C6["服务实现 add"]
+  end
+  subgraph KP["内核 binder 驱动"]
+    direction TB
+    B1["binder_ioctl_write_read"] --> B2["binder_thread_write"]
+    B2 --> B3["binder_transaction"]
+    B3 --> B4["binder_proc_transaction<br/>选择线程"]
+    B4 -.->|"唤醒目标线程"| B5["binder_thread_read<br/>由被唤醒的线程执行"]
+  end
+  CP <-->|"BC_TRANSACTION / BR_REPLY"| KP
+  SP <-->|"BR_TRANSACTION / BC_REPLY"| KP
+</pre>
 
-本篇从“客户端已经拿到服务的引用”讲起。至于 `bindService()` 怎样拿到这个引用，留到“应用启动”阶段。
+### 2.2 命令交互
 
-## 先看全程
+用户态与驱动之间通过命令通信，`BC_` 开头的由用户态发给驱动，`BR_` 开头的由驱动返回给用户态。
 
 <pre class="mermaid">
 sequenceDiagram
   participant C as 客户端线程
-  participant D as Binder 驱动
-  participant S as 服务端 Binder 线程
-  S->>D: 等待新的请求
-  C->>D: BC_TRANSACTION：add(2, 3)
-  Note over C: 线程睡眠，等待答复
-  D->>S: BR_TRANSACTION，并唤醒线程
-  Note over S: 执行 add()，得到 5
-  S->>D: BC_REPLY：5
-  D->>C: BR_REPLY，并唤醒线程
-  Note over C: 读出 5，add() 返回
+  participant D as binder 驱动
+  participant S as Binder 线程
+  S->>D: ioctl，睡眠等待
+  C->>D: BC_TRANSACTION
+  Note over D: 分配缓冲区<br/>拷贝数据<br/>写入 sender_euid
+  D->>S: BR_TRANSACTION
+  Note over C: 睡眠等待
+  Note over S: 执行 add
+  S->>D: BC_REPLY
+  D->>C: BR_TRANSACTION_COMPLETE<br/>BR_REPLY
+  D->>S: BR_TRANSACTION_COMPLETE
+  Note over C: 读取 reply，得到 5
+  S->>D: ioctl，睡眠等待
 </pre>
 
-先记住一条命名规则，后面会轻松很多：
+## 3. 客户端：从 Java 到 libbinder
 
-- **BC_** 开头的是**发给驱动**的命令（Binder Command）。
-- **BR_** 开头的是**驱动返回**的命令（Binder Return）。
+### 3.1 Stub.Proxy
 
-## 第 1 站：Proxy 打包参数
-
-**客户端进程，Java 层**
-
-编译时，AIDL 工具会生成两个类：客户端用的 `Stub.Proxy`，和服务端用的 `Stub`。你手里的 `service`，其实就是一个 `Proxy`。它的 `add()` 大致如下：
+AIDL 编译后生成 `Stub`（服务端使用）和 `Stub.Proxy`（客户端使用）。`Proxy.add()` 如下：
 
 ```java
 @Override public int add(int a, int b) throws android.os.RemoteException
@@ -77,85 +101,158 @@ sequenceDiagram
 }
 ```
 
-它做了三件事：把参数写进 `_data`，调用 `transact()` 发出去，再从 `_reply` 里读结果。`Parcel` 是专门用来跨进程传递数据的容器；`TRANSACTION_add` 是一个整数，代表“第几个方法”。
+`TRANSACTION_add` 是按方法顺序生成的整数编号，跨进程传递的是编号，不是方法名。因此客户端和服务端的 AIDL 文件必须一致，在已发布的接口中间插入方法，会使后面的编号错位。
 
-也就是说，方法名并没有传过去，传的是**编号**。
+最后一个参数 `flags` 为 0 表示同步调用，oneway 方法传的是 `FLAG_ONEWAY`。
 
-## 第 2 站：从 Java 进入 C++
+### 3.2 BinderProxy 与 JNI
 
-**客户端进程，Java 层 → Native 层**
-
-`mRemote` 是一个 `BinderProxy`。它的 [BinderProxy.transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/java/android/os/BinderProxy.java) 做一些检查后，调用 native 方法 `transactNative()`，进入 C++ 的 [android_os_BinderProxy_transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/jni/android_util_Binder.cpp)：
+`mRemote` 是 `BinderProxy`，[BinderProxy.transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/java/android/os/BinderProxy.java) 完成一些检查和统计后，调用 `transactNative()` 进入 [android_os_BinderProxy_transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/jni/android_util_Binder.cpp)：
 
 ```cpp
     IBinder* target = getBPNativeData(env, obj)->mObject.get();
     // ...
     status_t err = target->transact(code, *data, reply, flags);
+
+    if (err == NO_ERROR) {
+        return JNI_TRUE;
+    }
+    // ...
+    signalExceptionForError(env, obj, err, true /*canThrowRemoteException*/, data->dataSize());
 ```
 
-这里的 `target` 是 `BpBinder`，也就是 Native 层的代理。它持有一个整数 `handle`，即上一篇说的“分机号”。[BpBinder::transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/BpBinder.cpp) 带上这个编号，交给当前线程的 `IPCThreadState`：
+`target` 是 `BpBinder`。返回错误时，`signalExceptionForError()` 把 `status_t` 转成 Java 异常，`DeadObjectException` 和 `TransactionTooLargeException` 都从这里抛出。
+
+[BpBinder::transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/BpBinder.cpp) 取出 `handle`，交给当前线程的 `IPCThreadState`：
 
 ```cpp
 status = IPCThreadState::self()->transact(binderHandle(), code, data, reply, flags);
 ```
 
-`IPCThreadState` 每个线程各有一个，专门负责这个线程和驱动之间的对话。
+### 3.3 IPCThreadState 写入命令
 
-## 第 3 站：把请求交给驱动
-
-**客户端进程，Native 层**
-
-[IPCThreadState::transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 分两步走：
+[IPCThreadState::transact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 先调用 [writeTransactionData](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)，把参数整理成驱动认识的 `binder_transaction_data`：
 
 ```cpp
-    err = writeTransactionData(BC_TRANSACTION, flags, handle, code, data, nullptr);
+    tr.target.handle = handle;
+    tr.code = code;
+    tr.flags = binderFlags;
     // ...
-    if ((flags & TF_ONE_WAY) == 0) {
-        // ...
-        if (reply) {
-            err = waitForResponse(reply);
-        }
-        // ...
+        tr.data_size = data.ipcDataSize();
+        tr.data.ptr.buffer = data.ipcData();
+        tr.offsets_size = data.ipcObjectsCount()*sizeof(binder_size_t);
+        tr.data.ptr.offsets = data.ipcObjects();
+    // ...
+    mOut.writeInt32(cmd);
+    mOut.write(&tr, sizeof(tr));
 ```
 
-- `writeTransactionData()` 只是把命令写进本线程的发送缓冲区 `mOut`，此时还没有真正发出。
-- [IPCThreadState::waitForResponse](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 循环调用 [IPCThreadState::talkWithDriver](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)，后者才通过系统调用 `ioctl` 进入内核：
+写进 `mOut` 的只有命令和这个结构体，`Parcel` 的数据以指针形式带给驱动，此时还没有拷贝，也没有进入内核。
+
+随后同步调用进入 [waitForResponse](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)，循环执行 [talkWithDriver](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 并处理返回的命令：
 
 ```cpp
-if (ioctl(mProcess->mDriverFD, BINDER_WRITE_READ, &bwr) >= 0)
+    bwr.write_size = outAvail;
+    bwr.write_buffer = (uintptr_t)mOut.data();
+    // ...
+        bwr.read_size = mIn.dataCapacity();
+        bwr.read_buffer = (uintptr_t)mIn.data();
+    // ...
+        if (ioctl(mProcess->mDriverFD, BINDER_WRITE_READ, &bwr) >= 0)
 ```
 
-`BINDER_WRITE_READ` 这个名字很直白：一次 `ioctl` 既**写**（交出请求），又**读**（等待答复）。
+一次 `ioctl` 同时带上写缓冲区和读缓冲区，所以发送请求和等待回复通常在同一次系统调用里完成。
 
-## 第 4 站：驱动搬运数据、挑选线程
+## 4. 驱动：处理 BC_TRANSACTION
 
-**内核，仍由客户端线程执行**
+### 4.1 先写后读
 
-进入内核后并没有换线程，只是同一个线程开始执行内核代码。核心函数是 [binder_transaction](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c)，它依次完成：
-
-1. 用 `handle` 查到目标服务，以及它所在的进程。
-2. 记录调用者的 UID。
-3. 在**目标进程**的接收区分配一块缓冲区，由 [binder_alloc_new_buf](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder_alloc.c) 完成。
-4. 把 `Parcel` 的主体数据拷进去。这就是上一篇说的“一次拷贝”。
-5. 调用 [binder_proc_transaction](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c)，挑一个空闲的 Binder 线程，把任务交给它并唤醒。
-
-第 2 步只有一行，却是整个权限体系的基础：
+[binder_ioctl_write_read](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c) 先处理写缓冲区中的命令，再处理读：
 
 ```c
-	t->sender_euid = current_euid();
+	if (bwr.write_size > 0) {
+		ret = binder_thread_write(proc, thread,
+		// ...
+	}
+	if (bwr.read_size > 0) {
+		ret = binder_thread_read(proc, thread, bwr.read_buffer,
+		// ...
+	}
 ```
 
-`current` 指正在执行这段代码的线程。因为此刻执行的正是客户端线程，所以取到的一定是真实的调用者。
+这里没有切换线程，仍然是客户端的调用线程在执行内核代码。
 
-接着，客户端线程在 [binder_wait_for_work](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c) 里调用 `schedule()` 让出 CPU，进入睡眠。**第一个问题的答案就在这里：它睡在内核里，等驱动送来答复。**
+### 4.2 binder_transaction
 
-如果这是主线程，那么它睡多久，界面就卡多久。
+`binder_thread_write()` 遇到 `BC_TRANSACTION` 后调用 [binder_transaction](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c)。主要步骤如下：
 
-## 第 5 站：服务端线程醒来
+<pre class="mermaid">
+flowchart TB
+  T1["创建 binder_transaction<br/>写入 sender_euid、code、flags"] --> T2["binder_get_ref_olocked<br/>handle 转换为 ref，再到 node 和 target_proc"]
+  T2 --> T3["security_binder_transaction<br/>SELinux 检查"]
+  T3 --> T4["binder_alloc_new_buf<br/>在目标进程分配缓冲区"]
+  T4 --> T5["拷贝数据<br/>转换 Binder 对象和文件描述符"]
+  T5 --> T6["压入 transaction_stack"]
+  T6 --> T7["binder_proc_transaction<br/>选线程、入队、唤醒"]
+</pre>
 
-**服务端进程，Native 层**
+其中有两点值得留意：
 
-服务端早有线程在等活。App 进程从 Zygote 创建出来后，会在 [onZygoteInit](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/cmds/app_process/app_main.cpp) 中启动 **Binder 线程池**。池里的线程都在执行同一个循环 [IPCThreadState::joinThreadPool](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)：
+- 服务端的权限检查之前，驱动已经做过一次 SELinux 检查（`security_binder_transaction()`），两个进程的安全域不允许通信时，事务直接失败。
+- 事务会压入客户端线程的 `transaction_stack`，回复时靠它找回等待的线程。
+
+### 4.3 选择线程
+
+[binder_proc_transaction](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c) 决定由谁处理，简化后如下：
+
+```c
+	if (!thread && !pending_async)
+		thread = binder_select_thread_ilocked(proc);
+	// ...
+	if (thread) {
+		binder_transaction_priority(thread, t, node);
+		binder_enqueue_thread_work_ilocked(thread, &t->work);
+	} else if (!pending_async) {
+		// ...
+			binder_enqueue_work_ilocked(&t->work, &proc->todo);
+	} else {
+		// ...
+			binder_enqueue_work_ilocked(&t->work, &node->async_todo);
+	}
+```
+
+| 情况 | 事务进入的队列 |
+|---|---|
+| `waiting_threads` 中有空闲线程 | 该线程的 `thread->todo` |
+| 没有空闲线程 | `proc->todo`，等线程空出来再取 |
+| oneway，且同一 node 上已有未完成的 oneway | `node->async_todo`，排队串行执行 |
+
+线程池耗尽时，请求停在 `proc->todo`，客户端没有任何报错，只表现为调用一直不返回。
+
+### 4.4 客户端睡眠
+
+写处理完成后，客户端线程进入 `binder_thread_read()`，没有可处理的工作时，在 [binder_wait_for_work](https://android.googlesource.com/kernel/common/+/e7bfa0cef142bfc8d0d7da32134301e3d6f80098/drivers/android/binder.c) 中睡眠：
+
+```c
+	for (;;) {
+		prepare_to_wait(&thread->wait, &wait, TASK_INTERRUPTIBLE|TASK_FREEZABLE);
+		if (binder_has_work_ilocked(thread, do_proc_work))
+			break;
+		// ...
+		schedule();
+		// ...
+	}
+```
+
+同步调用的 `BR_TRANSACTION_COMPLETE` 会延后，不会立刻唤醒客户端返回用户态，而是与后面的 `BR_REPLY` 一起交付。源码注释说明这是为了让目标进程尽快开始处理，降低延迟。
+
+如果调用发生在主线程，服务端处理多久，主线程就阻塞多久。
+
+## 5. 服务端：从驱动到 Java
+
+### 5.1 Binder 线程池
+
+App 进程由 Zygote fork 出来后，在 [onZygoteInit](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/cmds/app_process/app_main.cpp) 中调用 `startThreadPool()`，创建第一个 Binder 线程。线程名形如 `binder:<pid>_1`，执行 [IPCThreadState::joinThreadPool](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)：
 
 ```cpp
     do {
@@ -166,19 +263,45 @@ if (ioctl(mProcess->mDriverFD, BINDER_WRITE_READ, &bwr) >= 0)
     } while (result != -ECONNREFUSED && result != -EBADF);
 ```
 
-没有请求时，它们同样睡在驱动里。被唤醒后，线程读到 `BR_TRANSACTION`，由 [IPCThreadState::executeCommand](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 处理：先记下调用者身份，再调用目标对象。
+没有请求时，这些线程同样睡在 `binder_wait_for_work()`，并挂在 `proc->waiting_threads` 上。
 
-线程池一开始只有一个线程，不够用时，驱动会发 `BR_SPAWN_LOOPER` 要求进程再创建。默认上限见 [DEFAULT_MAX_BINDER_THREADS](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/ProcessState.cpp)，值为 15。它限制的是应驱动要求创建的线程，不含最初那一个，所以普通 App 通常最多有 16 个。
+线程不够时由驱动通知进程创建，条件在 `binder_thread_read()` 末尾：
 
-## 第 6 站：回到 Java，执行你的代码
+```c
+	if (force_spawn || (proc->requested_threads == 0 &&
+	    list_empty(&thread->proc->waiting_threads) &&
+	    proc->requested_threads_started < proc->max_threads &&
+```
 
-**服务端进程，Native 层 → Java 层**
+条件满足时返回 `BR_SPAWN_LOOPER`，用户态再创建一个线程。上限 [DEFAULT_MAX_BINDER_THREADS](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/ProcessState.cpp) 为 15，不含最初主动创建的那个，所以普通 App 默认最多 16 个。
 
-剩下的路是第 1、2 站的镜像：
+### 5.2 executeCommand
 
-1. Native 层的 `JavaBBinder` 是 Java 服务对象的替身，它通过 JNI 调用 Java 方法 `execTransact()`。
-2. [Binder.execTransact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/java/android/os/Binder.java) 经过 `execTransactInternal()`，调用 `onTransact()`。
-3. AIDL 生成的 `Stub.onTransact()` 根据方法编号，取出参数，调用你写的 `add()`：
+服务端线程被唤醒后，驱动填好 `BR_TRANSACTION`，由 [IPCThreadState::executeCommand](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp) 处理：
+
+```cpp
+            Parcel buffer;
+            buffer.ipcSetDataReference(
+                reinterpret_cast<const uint8_t*>(tr.data.ptr.buffer),
+            // ...
+            mCallingUid = tr.sender_euid;
+            // ...
+                    BBinder* binder = reinterpret_cast<BBinder*>(tr.cookie);
+                    error = doTransactBinder(binder, tr.code, buffer, &reply, tr.flags);
+```
+
+`ipcSetDataReference()` 让 `Parcel` 直接引用 mmap 区域，没有再拷贝。`tr.cookie` 就是上一篇提到的 `binder_node.cookie`，转换回来便是目标 `BBinder` 对象。
+
+### 5.3 进入 Java
+
+对 Java 服务来说，这个对象是 [JavaBBinder](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/jni/android_util_Binder.cpp)，它的 `onTransact()` 通过 JNI 调用 Java 层的 [Binder.execTransact](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/java/android/os/Binder.java)：
+
+```cpp
+        jboolean res = env->CallBooleanMethod(mObject, gBinderOffsets.mExecTransact,
+            code, reinterpret_cast<jlong>(&data), reinterpret_cast<jlong>(reply), flags);
+```
+
+`execTransact()` 经过 `execTransactInternal()` 调用 `onTransact()`，AIDL 生成的 `Stub` 按编号分发：
 
 ```java
 case TRANSACTION_add:
@@ -194,71 +317,88 @@ case TRANSACTION_add:
 }
 ```
 
-从被唤醒到现在，一直是同一个 Binder 线程。**这就是第二个问题的答案：服务端代码通常在 Binder 线程池中执行，而不是主线程。** 所以多个客户端同时调用时，`add()` 可能同时在几个线程上运行，访问共享数据要考虑线程安全。
+从唤醒到这里都在同一个 Binder 线程上，没有切换到主线程。多个客户端并发调用时，`add()` 会在多个线程上同时执行，访问共享数据需要加锁。
 
-## 第 7 站：带着结果返回
+服务实现抛出的 `RuntimeException` 在 `execTransactInternal()` 中捕获。同步调用通过 `reply.writeException()` 写回，其中只有 `SecurityException`、`IllegalArgumentException` 等有限的几类能在客户端重新抛出。
 
-**服务端进程 → 内核 → 客户端进程**
+## 6. 返回结果
 
-`add()` 返回后，`executeCommand()` 接着调用 [IPCThreadState::sendReply](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)，把 `reply` 用 `BC_REPLY` 发给驱动。
+`add()` 返回后，`executeCommand()` 调用 [IPCThreadState::sendReply](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp)：
 
-驱动再次执行 `binder_transaction()`，只是方向反了过来：把结果拷进**客户端**的接收区，然后唤醒正在等待的那个线程。它不需要查找，因为驱动在转交请求时已经记下了是谁在等。
+```cpp
+    err = writeTransactionData(BC_REPLY, flags, -1, 0, reply, &statusBuffer);
+    if (err < NO_ERROR) return err;
 
-客户端线程醒来，`waitForResponse()` 读到 `BR_REPLY`，让 `reply` 直接指向接收区中的数据，然后一层层返回，直到第 1 站的 `Proxy` 读出 `5`。
+    return waitForResponse(nullptr, nullptr);
+```
 
-这就是第三个问题的答案。去程和回程各有一次主体数据的拷贝。
+`handle` 传的是 -1，回复不需要指定目标。驱动仍执行 `binder_transaction()`，只是走 `reply` 分支，从事务栈中取回原来的请求：
 
-## 把七站连起来
+```c
+		in_reply_to = thread->transaction_stack;
+		// ...
+		thread->transaction_stack = in_reply_to->to_parent;
+		// ...
+		target_thread = binder_get_txn_from_and_acq_inner(in_reply_to);
+```
 
-| 站 | 进程 | 关键函数 | 做了什么 |
+`target_thread` 就是发起请求的客户端线程。驱动在客户端进程的接收区分配缓冲区，拷贝 `reply`，把事务放进该线程的 `todo` 并唤醒它。
+
+客户端的 `waitForResponse()` 读到 `BR_REPLY`，同样用 `ipcSetDataReference()` 让 `reply` 引用接收区，逐层返回到 `Proxy.add()`，读出 `5`。`_reply.recycle()` 时发送 `BC_FREE_BUFFER` 释放这块缓冲区。
+
+一次同步调用因此有两次主体数据拷贝，请求和回复各一次。
+
+## 7. 两种特殊情况
+
+### 7.1 oneway
+
+oneway 调用同样执行 `waitForResponse()`，但两个参数都是空，收到 `BR_TRANSACTION_COMPLETE` 就返回，不等服务端执行：
+
+```cpp
+        case BR_TRANSACTION_COMPLETE:
+            if (!reply && !acquireResult) goto finish;
+            break;
+```
+
+| | 同步 | oneway |
+|---|---|---|
+| 客户端返回时机 | 收到 `BR_REPLY` | 驱动接收事务后 |
+| 返回值和服务端异常 | 有 | 无 |
+| 服务端读到的调用者 PID | 有效 | 0 |
+| 同一 node 上的多个调用 | 可由多个线程并发处理 | 串行 |
+| 可用缓冲区 | 整个接收区 | 最多一半 |
+
+### 7.2 嵌套调用
+
+A 同步调用 B，B 在处理过程中又同步调用 A。驱动沿 `transaction_stack` 向上查找，若发现目标进程中有线程正在等待这条调用链，就直接交给它：
+
+```c
+				from = tmp->from;
+				if (from && from->proc == target_proc) {
+					atomic_inc(&from->tmp_ref);
+					target_thread = from;
+```
+
+此时 A 的处理代码运行在原来发起调用的线程上，而不是另取一个 Binder 线程。如果 A 在主线程发起调用，回调也会在主线程执行。这样可以避免线程池耗尽造成的死锁，但若 A 在持有锁时发起调用，回调又在同一线程重入，仍需注意锁和状态的一致性。
+
+本节结论来自阅读源码，没有实测。
+
+## 8. 小结
+
+| 阶段 | 执行者 | 关键函数 | 工作 |
 |---|---|---|---|
-| 1 | 客户端 | `Stub.Proxy.add` | 参数写入 `Parcel` |
-| 2 | 客户端 | `BinderProxy.transact` → `BpBinder::transact` | 从 Java 进入 C++，带上 `handle` |
-| 3 | 客户端 | `IPCThreadState::transact` | 通过 `ioctl` 进入内核 |
-| 4 | 内核 | `binder_transaction` | 找目标、认身份、拷数据、唤醒线程 |
-| 5 | 服务端 | `IPCThreadState::executeCommand` | 取出请求 |
-| 6 | 服务端 | `Binder.execTransact` → `Stub.onTransact` | 解包，执行 `add()` |
-| 7 | 服务端 → 客户端 | `IPCThreadState::sendReply` | 结果原路返回 |
+| 打包 | 客户端线程 | `Stub.Proxy.add` | 参数写入 `Parcel` |
+| 进入 Native | 客户端线程 | `BpBinder::transact` | 取得 `handle` |
+| 进入内核 | 客户端线程 | `IPCThreadState::talkWithDriver` | `ioctl(BINDER_WRITE_READ)` |
+| 转交 | 客户端线程 | `binder_transaction` | 查目标、拷数据、选线程、唤醒 |
+| 等待 | 客户端线程 | `binder_wait_for_work` | 睡眠 |
+| 分发 | Binder 线程 | `executeCommand` → `execTransact` | 找到对象，按编号调用方法 |
+| 回复 | Binder 线程 | `sendReply` → `binder_transaction` | 拷回结果，唤醒客户端线程 |
 
-## 常见误解
+## 9. 参考
 
-**“服务端代码总是在线程池里执行。”**
-有个例外：A 正在同步调用 B，而 B 在处理过程中又反过来同步调用 A。这时驱动会把请求直接交给 A 那个正在等待的线程，由它顺手处理，不必再占一个新线程。
+以下旧文写于 2019 年，基于 Android P 和 Linux 4.9，主线相通，函数细节已有变化：
 
-**“oneway 只是不关心返回值。”**
-不只如此。`oneway` 的客户端线程不等待服务端执行，驱动收下请求后就可以继续。相应地，它也得不到返回值和服务端抛出的异常。
-
-**“服务端抛异常，会让客户端收到同样的异常。”**
-只有少数几种类型会通过 `reply` 传回并在客户端重新抛出，例如 `SecurityException` 和 `IllegalArgumentException`。
-
-## 自测
-
-<details markdown="1">
-<summary>1. 调用之后，客户端的线程在等什么？</summary>
-
-它通过 `ioctl` 进入内核，在 `binder_wait_for_work()` 中睡眠，等待驱动送来 `BR_REPLY`。
-
-</details>
-
-<details markdown="1">
-<summary>2. 服务端的方法在哪个线程执行？</summary>
-
-通常在服务端进程的 Binder 线程池中，不是主线程。例外是嵌套的同步调用，可能由正在等待答复的线程直接处理。
-
-</details>
-
-<details markdown="1">
-<summary>3. 返回值是怎么回来的？</summary>
-
-服务端把结果写入 `reply`，用 `BC_REPLY` 交给驱动。驱动把它拷进客户端的接收区，唤醒等待的线程，再由 `Proxy` 读出来。
-
-</details>
-
-## 延伸阅读
-
-以下旧文写于 2019 年，主要基于 Android P 及更早的代码。主线仍然相通，但函数细节和行号已经变化：
-
-- [Parcel 的读写流程](/2019/05/17/android-parcel-read-and-write/)：第 1 站的参数究竟怎样写进内存。
-- [智能指针](/2019/05/15/smart-pointer/)：Native 层代码里随处可见的 `sp` 和 `wp`。
-- [Binder 驱动的数据结构](/2019/05/21/binder-driver/)
-- [Binder 驱动分析](/2019/07/02/binder-driver-analyze/)：第 4 站的深入版本。
+- [Parcel 读写流程简析](/2019/05/17/android-parcel-read-and-write/)
+- [Android 强弱指针简析](/2019/05/15/smart-pointer/)
+- [Binder 驱动简析](/2019/07/02/binder-driver-analyze/)

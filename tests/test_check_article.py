@@ -6,11 +6,14 @@ CS = "https://cs.android.com/android/platform/superproject/+/"
 IPC = f"{CS}android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp"
 KERNEL = "https://android.googlesource.com/kernel/common/+/"
 
+DIAGRAM = '<pre class="mermaid">\nA-->B\n</pre>\n'
+
 
 def article(body: str = "", drop: str = "") -> str:
-    names = ["读完你能回答", "前置知识", "常见误解", "自测", "延伸阅读"]
+    names = ["1. 背景", "2. 小结", "3. 参考"]
     front = "---\ntitle: t\naosp: android-16.0.0_r4\n---\n"
-    return front + "".join(f"## {n}\n\n内容\n\n" for n in names if n != drop) + body
+    sections = "".join(f"## {n}\n\n内容\n\n" for n in names if not drop or drop not in n)
+    return front + sections + DIAGRAM + body
 
 
 def block(lines: int, lang: str = "cpp") -> str:
@@ -22,10 +25,15 @@ class CheckTextTest(unittest.TestCase):
         self.assertEqual(check_text(article()), [])
 
     def test_each_missing_section_is_reported(self):
-        for name in ("读完你能回答", "前置知识", "常见误解", "自测", "延伸阅读"):
+        for name in ("背景", "小结", "参考"):
             problems = check_text(article(drop=name))
             self.assertEqual(len(problems), 1, name)
             self.assertIn(name, problems[0])
+
+    def test_missing_diagram_is_reported(self):
+        problems = check_text(article().replace(DIAGRAM, ""))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("图", problems[0])
 
     def test_code_block_limit_is_20_lines(self):
         self.assertEqual(check_text(article(block(20))), [])
