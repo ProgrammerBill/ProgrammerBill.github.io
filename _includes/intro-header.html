@@ -26,6 +26,9 @@
 <header class="intro-header" >
 {% endif %}
     <div class="header-mask"></div>
+    {% if page.header-img contains 'xrv-night' %}
+    <div class="header-img-credit">{% include xrv-credit.html %}</div>
+    {% endif %}
     {% if page.header-img-credit %}
     <div class="header-img-credit">
         Image by <a href="//{{page.header-img-credit-href}}">{{page.header-img-credit}}</a>
@@ -42,7 +45,7 @@
                     </div>
                     <h1>{{ page.title }}</h1>
                     {% comment %} always create a h2 for keeping the margin {% endcomment %}
-                    <h2 class="subheading">{{ page.subtitle }}</h2>
+                    <h2 class="subheading">{% if page.collection == 'tutorials' %}{{ page.summary }}{% else %}{{ page.subtitle }}{% endif %}</h2>
                     <span class="meta">Posted by {% if page.author %}{{ page.author }}{% else %}{{ site.title }}{% endif %} on {{ page.date | date: "%B %-d, %Y" }}</span>
                 </div>
             </div>
@@ -120,7 +123,7 @@
 {% endif %}
 <header class="intro-header{% if page.header-class %} {{ page.header-class }}{% endif %}" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
   {% if page.header-class == 'header-banner' %}
-  <div class="header-img-credit">图片改自 <a href="https://commons.wikimedia.org/wiki/File:HONDA_XR-V_(HONDA_VEZEL_HR-V_(RU)_)_China_(12).jpg">Dinkun Chen 的照片</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans">CC BY-SA 4.0</a></div>
+  <div class="header-img-credit">{% include xrv-credit.html %}</div>
   {% endif %}
   <div class="container">
     <div class="row">

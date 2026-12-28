@@ -142,6 +142,13 @@ class TutorialLayoutTest(unittest.TestCase):
         self.assertEqual(elements(last, "a", "chapter-next"), [])
         self.assertNotIn("/android/binder/trace-a-call/", first + last)
 
+    def test_looks_like_a_post(self):
+        html = fixture("binder/overview")
+        for text in ('class="post-heading"', "Posted by Bill on", "/img/bill/xrv-night.jpg", "Dinkun Chen",
+                     "creativecommons.org/licenses/by-sa/4.0", "post-container", 'class="catalog-body"', 'class="pager"'):
+            self.assertIn(text, html)
+        self.assertNotIn("navbar-fixed-top invert", html)
+
     def test_comment_ids_are_unique(self):
         for key in ("binder/overview", "binder/hands-on"):
             self.assertEqual(gitalk_id(fixture(key)), f"/android/{key}/")

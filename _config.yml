@@ -68,7 +68,7 @@ collections:
     permalink: /android/:path/
 defaults:
   - scope: {path: "", type: tutorials}
-    values: {layout: tutorial, author: Bill, nav-style: invert}
+    values: {layout: tutorial, author: Bill, catalog: true, header-img: img/bill/xrv-night.jpg, header-mask: 0.45}
 
 
 # Disqus settings
