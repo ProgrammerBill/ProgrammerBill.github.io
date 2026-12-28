@@ -1,5 +1,6 @@
 """Checks on the built site. Run scripts/build_site.sh first."""
 import re
+import subprocess
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -92,6 +93,34 @@ class HeaderImageTest(unittest.TestCase):
             for text in ("Dinkun Chen", "commons.wikimedia.org", "creativecommons.org/licenses/by-sa/4.0"):
                 self.assertIn(text, credit)
         self.assertTrue((SITE / "img/bill/xrv-night.jpg").is_file())
+
+
+class PageWeightTest(unittest.TestCase):
+    PAGES = ("index.html", "life/index.html", "guitartabs/index.html",
+             "about/index.html", "archive/index.html", "android/index.html")
+
+    def test_main_page_header_images_are_small(self):
+        for page in self.PAGES:
+            with self.subTest(page):
+                style = re.search(r'<header class="intro-header[^>]*url\(\'/([^\']+)', read(page))
+                size = (SITE / style.group(1)).stat().st_size
+                self.assertLess(size, 400_000, style.group(1))
+
+    def test_avatar_is_small(self):
+        avatar = re.search(r'class="short-about">\s*<img src="/([^"]+)"', read("index.html")).group(1)
+        self.assertLess((SITE / avatar).stat().st_size, 100_000)
+
+
+class ServiceWorkerTest(unittest.TestCase):
+    def test_precached_files_exist(self):
+        block = re.search(r"PRECACHE_LIST = \[(.*?)\n\]", read("sw.js"), re.S).group(1)
+        for path in re.findall(r'^\s*"\./([^"]+)"', block, re.M):
+            self.assertTrue((SITE / path).is_file(), path)
+
+    def test_fetch_behaviour(self):
+        run = subprocess.run(["node", str(ROOT / "tests/sw_fetch.js"), str(SITE / "sw.js")],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
 class TutorialImageTest(unittest.TestCase):

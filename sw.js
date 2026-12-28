@@ -20,9 +20,6 @@ const PRECACHE_LIST = [
   "./js/hux-blog.min.js",
   "./js/snackbar.js",
   "./img/icon_wechat.png",
-  "./img/avatar-hux.jpg",
-  "./img/home-bg.jpg",
-  "./img/404-bg.jpg",
   "./css/hux-blog.min.css",
   "./css/bootstrap.min.css"
   // "//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css",
@@ -71,6 +68,8 @@ const isNavigationReq = (req) => (req.mode === 'navigate' || (req.method === 'GE
 // So It ends up with that regExp is still the king of URL routing ;)
 // P.S. An url.pathname has no '.' can not indicate it ends with extension (e.g. /api/version/1.2/)
 const endWithExtension = (req) => Boolean(new URL(req.url).pathname.match(/\.\w+$/))
+
+const isImage = (req) => /\.(jpe?g|png|gif|webp|svg|ico)$/i.test(new URL(req.url).pathname)
 
 // Redirect in SW manually fixed github pages arbitray 404s on things?blah
 // what we want:
@@ -186,7 +185,10 @@ self.addEventListener('fetch', event => {
     // similar to HTTP's stale-while-revalidate: https://www.mnot.net/blog/2007/12/12/stale
     // Upgrade from Jake's to Surma's: https://gist.github.com/surma/eb441223daaedf880801ad80006389f1
     const cached = caches.match(event.request);
-    const fetched = fetch(getCacheBustingUrl(event.request), { cache: "no-store" });
+    // Images revalidate through the HTTP cache: an unchanged one costs a 304, not a full download.
+    const fetched = isImage(event.request)
+      ? fetch(event.request.url, { cache: "no-cache" })
+      : fetch(getCacheBustingUrl(event.request), { cache: "no-store" });
     const fetchedCopy = fetched.then(resp => resp.clone());
     
     // Call respondWith() with whatever we get first.
