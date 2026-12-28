@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_add">普通调用</string>
+    <string name="call_oneway">oneway 调用</string>
+    <string name="call_large">发送 2 MB 数据</string>
+    <string name="call_kill">杀掉服务端</string>
+    <string name="connected">服务已连接</string>
+    <string name="disconnected">服务未连接</string>
+</resources>

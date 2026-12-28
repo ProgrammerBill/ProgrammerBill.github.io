@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <Button android:id="@+id/add" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/call_add" />
+    <Button android:id="@+id/oneway" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/call_oneway" />
+    <Button android:id="@+id/large" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/call_large" />
+    <Button android:id="@+id/kill" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/call_kill" />
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <TextView android:id="@+id/output" android:layout_width="match_parent" android:layout_height="wrap_content" android:textIsSelectable="true" />
+    </ScrollView>
+</LinearLayout>
