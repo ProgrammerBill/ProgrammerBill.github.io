@@ -26,7 +26,7 @@ wesing_uid:    669d9d82242f378a
 highlighter: rouge
 permalink: pretty
 paginate: 500
-exclude: ["less","node_modules","Gruntfile.js","package.json","README.md","README.zh.md","start.sh","newBlog.sh","updateBlog","docs"]
+exclude: ["less","node_modules","Gruntfile.js","package.json","README.md","README.zh.md","start.sh","newBlog.sh","updateBlog","docs","scripts","tests","examples"]
 anchorjs: true                          # if you want to customize anchor. check out line:181 of `post.html`
 # If you have timezone issue (e.g. #68) in China, uncomment to use this:
 timezone: CN
