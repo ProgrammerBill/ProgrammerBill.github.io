@@ -1,0 +1,80 @@
+import unittest
+
+from scripts.check_article import KERNEL_COMMIT, check_links, check_text, length_warning
+
+CS = "https://cs.android.com/android/platform/superproject/+/"
+IPC = f"{CS}android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp"
+KERNEL = "https://android.googlesource.com/kernel/common/+/"
+
+
+def article(body: str = "", drop: str = "") -> str:
+    names = ["读完你能回答", "前置知识", "常见误解", "自测", "延伸阅读"]
+    front = "---\ntitle: t\naosp: android-16.0.0_r4\n---\n"
+    return front + "".join(f"## {n}\n\n内容\n\n" for n in names if n != drop) + body
+
+
+def block(lines: int, lang: str = "cpp") -> str:
+    return f"```{lang}\n" + "x();\n" * lines + "```\n"
+
+
+class CheckTextTest(unittest.TestCase):
+    def test_complete_article_passes(self):
+        self.assertEqual(check_text(article()), [])
+
+    def test_each_missing_section_is_reported(self):
+        for name in ("读完你能回答", "前置知识", "常见误解", "自测", "延伸阅读"):
+            problems = check_text(article(drop=name))
+            self.assertEqual(len(problems), 1, name)
+            self.assertIn(name, problems[0])
+
+    def test_code_block_limit_is_20_lines(self):
+        self.assertEqual(check_text(article(block(20))), [])
+        self.assertIn("21", check_text(article(block(21)))[0])
+
+    def test_mermaid_is_not_a_code_block(self):
+        self.assertEqual(check_text(article('<pre class="mermaid">\n' + "A-->B\n" * 30 + "</pre>\n")), [])
+
+    def test_wrong_versions_are_reported(self):
+        wrong_tag = f"[transact]({CS}android-15.0.0_r1:frameworks/native/libs/binder/IPCThreadState.cpp)"
+        moving = f"[binder_transaction]({KERNEL}refs/heads/android16-6.12/drivers/android/binder.c)"
+        self.assertEqual(len(check_text(article(wrong_tag))), 1)
+        self.assertEqual(len(check_text(article(moving))), 1)
+
+    def test_length_only_warns(self):
+        self.assertEqual(check_text(article("字" * 5000)), [])
+        self.assertIsNotNone(length_warning(article("字" * 5000)))
+        self.assertIsNotNone(length_warning(article("字" * 100)))
+        self.assertIsNone(length_warning(article("字" * 3000)))
+
+
+class CheckLinksTest(unittest.TestCase):
+    def test_platform_link_is_resolved_to_the_pinned_tag(self):
+        seen = []
+
+        def fetch(url):
+            seen.append(url)
+            return "status_t IPCThreadState::transact(int32_t handle)"
+
+        self.assertEqual(check_links(f"[IPCThreadState::transact]({IPC})", fetch), [])
+        self.assertEqual(seen, [
+            "https://android.googlesource.com/platform/frameworks/native/+/refs/tags/"
+            "android-16.0.0_r4/libs/binder/IPCThreadState.cpp?format=TEXT"])
+
+    def test_kernel_link_is_checked(self):
+        link = f"[`binder_transaction()`]({KERNEL}{KERNEL_COMMIT}/drivers/android/binder.c)"
+        self.assertEqual(check_links(link, lambda url: "static void binder_transaction("), [])
+
+    def test_missing_symbol_is_reported(self):
+        problems = check_links(f"[IPCThreadState::nope]({IPC})", lambda url: "transact nopeless")
+        self.assertEqual(len(problems), 1)
+        self.assertIn("nope", problems[0])
+
+    def test_missing_file_is_reported(self):
+        def fetch(url):
+            raise FileNotFoundError(url)
+
+        self.assertEqual(len(check_links(f"[transact]({IPC})", fetch)), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
