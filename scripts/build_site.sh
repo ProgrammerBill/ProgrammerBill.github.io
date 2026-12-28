@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Build the site into _site with the same gem set GitHub Pages uses.
+# With --fixtures, build into _site_fixtures using the tutorials in tests/fixtures.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 image="ruby:3.3"
 src="$root"
 out="$root/_site"
+
+if [[ "${1:-}" == "--fixtures" ]]; then
+  src="$(mktemp -d)"
+  trap 'rm -rf "$src"' EXIT
+  out="$root/_site_fixtures"
+  tar -C "$root" --exclude=./.git --exclude=./_site --exclude=./_site_fixtures \
+    --exclude=./.superpowers --exclude=./_tutorials -cf - . | tar -C "$src" -xf -
+  cp -r "$root/tests/fixtures/tutorials" "$src/_tutorials"
+fi
 
 mkdir -p "$out"
 

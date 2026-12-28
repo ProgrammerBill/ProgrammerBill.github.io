@@ -66,7 +66,7 @@ collections:
     permalink: /android/:path/
 defaults:
   - scope: {path: "", type: tutorials}
-    values: {layout: tutorial, author: Bill}
+    values: {layout: tutorial, author: Bill, nav-style: invert}
 
 
 # Disqus settings

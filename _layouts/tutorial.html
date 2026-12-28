@@ -1,0 +1,92 @@
+---
+layout: default
+---
+{% comment %}
+  Chapter order comes from _data/android_roadmap.yml. Only published chapters
+  (documents present in site.tutorials) are linked.
+{% endcomment %}
+{% assign prev_doc = nil %}
+{% assign next_doc = nil %}
+{% assign last_doc = nil %}
+{% assign current_stage = nil %}
+{% assign found = false %}
+{% for stage in site.data.android_roadmap %}
+  {% for chapter in stage.chapters %}
+    {% capture url %}/android/{{ chapter.key }}/{% endcapture %}
+    {% assign doc = site.tutorials | where: "url", url | first %}
+    {% if url == page.url %}
+      {% assign found = true %}
+      {% assign current_stage = stage %}
+      {% assign prev_doc = last_doc %}
+    {% elsif doc %}
+      {% if found and next_doc == nil %}{% assign next_doc = doc %}{% endif %}
+      {% assign last_doc = doc %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+<link rel="stylesheet" href="{{ site.baseurl }}/css/tutorial.css">
+
+<div class="tutorial container">
+  <div class="row">
+    <aside class="col-md-3">
+      <details class="chapters" open>
+        <summary>{{ current_stage.title }}：{{ current_stage.question }}</summary>
+        <ol>
+          {% for chapter in current_stage.chapters %}
+          {% capture url %}/android/{{ chapter.key }}/{% endcapture %}
+          {% assign doc = site.tutorials | where: "url", url | first %}
+          <li>
+            {% if url == page.url %}<strong aria-current="page">{{ chapter.title }}</strong>
+            {% elsif doc %}<a href="{{ site.baseurl }}{{ url }}">{{ chapter.title }}</a>
+            {% else %}<span class="is-planned">{{ chapter.title }}（计划中）</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        <p><a href="{{ site.baseurl }}/android/">查看完整路线</a></p>
+      </details>
+      <script>
+        // Collapse the chapter list on small screens; without JS it stays open.
+        if (window.matchMedia('(max-width: 991px)').matches) {
+          document.querySelector('.tutorial .chapters').open = false;
+        }
+      </script>
+    </aside>
+
+    <article class="col-md-8">
+      <header>
+        <h1>{{ page.title }}</h1>
+        {% if page.summary %}<p class="tutorial-summary">{{ page.summary }}</p>{% endif %}
+        <p class="tutorial-meta">
+          <span class="aosp-version">源码版本 {{ page.aosp | default: site.aosp_version }}</span>
+          <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        </p>
+      </header>
+
+      <div class="tutorial-body">
+        {{ content }}
+      </div>
+
+      <nav class="chapter-nav" aria-label="上一篇和下一篇">
+        {% if prev_doc %}<a class="chapter-prev" href="{{ site.baseurl }}{{ prev_doc.url }}">上一篇<br>{{ prev_doc.title }}</a>{% endif %}
+        {% if next_doc %}<a class="chapter-next" href="{{ site.baseurl }}{{ next_doc.url }}">下一篇<br>{{ next_doc.title }}</a>{% endif %}
+      </nav>
+
+      {% if site.gitalk %}{% include comments.html id=page.url %}{% endif %}
+    </article>
+  </div>
+</div>
+
+{% if content contains 'class="mermaid"' %}
+<script src="{{ site.baseurl }}/js/vendor/mermaid.min.js"></script>
+<script>
+  // useMaxWidth: false keeps diagram text readable; wide diagrams scroll in place.
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      flowchart: { useMaxWidth: false },
+      sequence: { useMaxWidth: false }
+    });
+  }
+</script>
+{% endif %}

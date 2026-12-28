@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
+FIXTURES = ROOT / "_site_fixtures"
 
 
 def read(path: str) -> str:
@@ -71,6 +72,47 @@ class RoadmapTest(unittest.TestCase):
 
     def test_feed_is_valid_xml(self):
         ET.fromstring(read("feed.xml"))
+
+
+def fixture(key: str) -> str:
+    return (FIXTURES / "android" / key / "index.html").read_text(encoding="utf-8")
+
+
+def gitalk_id(html: str) -> str:
+    return re.search(r"new Gitalk\(\{\s*id: '([^']*)'", html)[1]
+
+
+class TutorialLayoutTest(unittest.TestCase):
+    """Uses scripts/build_site.sh --fixtures: overview and hands-on published, trace-a-call a draft."""
+
+    def test_prev_next_skip_drafts(self):
+        first, last = fixture("binder/overview"), fixture("binder/hands-on")
+        self.assertFalse((FIXTURES / "android/binder/trace-a-call").exists())
+        self.assertEqual(elements(first, "a", "chapter-prev"), [])
+        self.assertIn('href="/android/binder/hands-on/"', elements(first, "a", "chapter-next")[0])
+        self.assertIn('href="/android/binder/overview/"', elements(last, "a", "chapter-prev")[0])
+        self.assertEqual(elements(last, "a", "chapter-next"), [])
+        self.assertNotIn("/android/binder/trace-a-call/", first + last)
+
+    def test_comment_ids_are_unique(self):
+        for key in ("binder/overview", "binder/hands-on"):
+            self.assertEqual(gitalk_id(fixture(key)), f"/android/{key}/")
+        roadmap = (ROOT / "_data/android_roadmap.yml").read_text(encoding="utf-8")
+        for key in re.findall(r"key: ([\w/-]+)", roadmap):
+            self.assertLessEqual(len(f"/android/{key}/"), 50)
+
+    def test_old_post_comment_id_unchanged(self):
+        self.assertTrue(gitalk_id(read("2019/05/21/binder-driver/index.html")).startswith("2019-05-21 "))
+
+    def test_mermaid_only_on_tutorials(self):
+        html = fixture("binder/overview")
+        self.assertIn("/js/vendor/mermaid.min.js", html)
+        self.assertIn("flowchart LR", elements(html, "pre", "mermaid")[0])
+        for page in ("index.html", "android/index.html", "2019/05/21/binder-driver/index.html"):
+            self.assertNotIn("mermaid", read(page))
+
+    def test_version_badge(self):
+        self.assertIn("android-16.0.0_r4", elements(fixture("binder/overview"), "span", "aosp-version")[0])
 
 
 if __name__ == "__main__":
