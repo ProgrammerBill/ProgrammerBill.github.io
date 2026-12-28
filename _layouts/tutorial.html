@@ -79,13 +79,13 @@ layout: default
 {% if content contains 'class="mermaid"' %}
 <script src="{{ site.baseurl }}/js/vendor/mermaid.min.js"></script>
 <script>
-  // useMaxWidth: false keeps diagram text readable; wide diagrams scroll in place.
   if (window.mermaid) {
-    mermaid.initialize({
-      startOnLoad: true,
-      theme: 'neutral',
-      flowchart: { useMaxWidth: false },
-      sequence: { useMaxWidth: false }
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+    // Shrink wide diagrams to 75% at most; past that they scroll in place.
+    mermaid.run().then(function () {
+      document.querySelectorAll('.tutorial .mermaid svg').forEach(function (svg) {
+        svg.style.minWidth = svg.viewBox.baseVal.width * 0.75 + 'px';
+      });
     });
   }
 </script>
