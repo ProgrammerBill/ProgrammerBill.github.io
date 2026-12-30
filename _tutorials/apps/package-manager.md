@@ -113,11 +113,13 @@ if (prepareInstallPackages(requests)
 | 步骤 | 工作 | 失败的常见原因 |
 |---|---|---|
 | Prepare | 解析 APK，检查签名、版本、权限定义 | 清单错误、降级安装 |
-| Scan | 生成新的包信息，分配 UID | ABI 不匹配 |
+| Scan | 生成新的包信息，分配 UID | 与系统中已有的包或共享用户冲突 |
 | Reconcile | 与已安装的包核对签名、共享库 | 签名不一致 |
 | Rename | 临时目录改名为最终路径 | 空间不足 |
 | Dexopt | 按需编译代码 | 编译失败一般不阻止安装 |
 | Commit | 更新内存数据，写入 `packages.xml` | 正常情况下不会失败 |
+
+ABI 不匹配（`INSTALL_FAILED_NO_MATCHING_ABIS`）通常更早，在安装会话解压 so 时就已报错。
 
 Commit 之前的步骤都不改变当前状态，失败时直接丢弃。真正的切换集中在 `commitPackagesLocked()`，它持有 PMS 的锁执行，所以其他应用看到的要么是旧版本，要么是新版本。
 
@@ -154,8 +156,8 @@ Commit 之前的步骤都不改变当前状态，失败时直接丢弃。真正�
 
 匹配还受两条规则限制：
 
-1. 从 Android 12 起，声明了 `intent-filter` 的组件必须写明 `android:exported`。
-2. 从 Android 11 起，应用默认看不到其他应用，需要在清单的 `<queries>` 中声明。查询结果为空时，先检查这一项。
+1. 以 Android 12（API 31）及以上为目标版本的应用，声明了 `intent-filter` 的组件必须写明 `android:exported`。
+2. 以 Android 11（API 30）及以上为目标版本的应用，默认看不到其他应用，需要在清单的 `<queries>` 中声明。查询结果为空时，先检查这一项。
 
 ## 6. 锁与快照
 

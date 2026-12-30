@@ -27,12 +27,13 @@ Binder 调用失败时，应用看到的通常只有一个异常名，或者一�
 ![Binder 错误从驱动到 Java 异常的转换](/img/bill/tutorials/binder/error-path.svg)
 {: .diagram}
 
-驱动只返回两种失败命令，`IPCThreadState` 把它们换成错误码，JNI 再换成 Java 异常：
+同步调用失败时，驱动主要返回三种命令，`IPCThreadState` 把它们换成错误码，JNI 再换成 Java 异常：
 
 | 驱动返回 | 错误码 | Java 异常 | 含义 |
 |---|---|---|---|
 | `BR_DEAD_REPLY` | `DEAD_OBJECT` | `DeadObjectException` | 目标进程或对象已不存在 |
 | `BR_FAILED_REPLY` | `FAILED_TRANSACTION` | 见第 3 节 | 事务没有送达，原因不明 |
+| `BR_FROZEN_REPLY` | `FAILED_TRANSACTION` | 见第 3 节 | 目标进程已被冻结，日志有 `Transaction failed because process frozen` |
 
 服务端业务代码抛出的异常不走这条路径，它们写在回复的 `Parcel` 中，由 `readException()` 读出。所以 `SecurityException` 说明通信成功、但服务拒绝了请求；`DeadObjectException` 说明通信本身失败。
 
@@ -40,7 +41,7 @@ Binder 调用失败时，应用看到的通常只有一个异常名，或者一�
 
 ### 3.1 异常名只是推测
 
-`FAILED_TRANSACTION` 有多种原因，驱动没有告诉上层是哪一种。[signalExceptionForError](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/jni/android_util_Binder.cpp) 按数据大小猜测：
+`FAILED_TRANSACTION` 有多种原因，对端处于冻结状态也是其中之一，而错误码不区分是哪一种。[signalExceptionForError](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/core/jni/android_util_Binder.cpp) 按数据大小猜测：
 
 ```cpp
 if (canThrowRemoteException && parcelSize > 200*1024) {

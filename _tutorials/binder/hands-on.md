@@ -107,7 +107,7 @@ adb pull /data/misc/perfetto-traces/binder.perfetto-trace
 - 服务端某个 Binder 线程上有 `binder reply` 切片，内部是 `server:add`。
 - 点击 `binder transaction`，界面用箭头连到对端的 `binder reply`。
 
-两个切片的长度之差，就是传输和调度的开销，而不是 `add()` 的执行时间。
+`client:add` 内会有两个 `binder transaction`，分别对应 `add()` 和 `getPid()`。取其中一个与它对应的 `binder reply` 相比，长度之差就是传输和调度的开销，而不是 `add()` 的执行时间。
 
 ### 4.3 oneway 调用
 

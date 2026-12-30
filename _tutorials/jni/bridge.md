@@ -65,7 +65,7 @@ int version = (*jni_on_load)(this, nullptr);
 
 ### 4.1 静态注册
 
-不调用注册函数时，ART 在首次调用时按名字查找。规则是 `Java_` 加包名、类名、方法名，点号换成下划线：
+不调用注册函数时，ART 在首次调用时按名字查找。规则是 `Java_` 加包名、类名、方法名，点号换成下划线，名称中原有的下划线写成 `_1`：
 
 ```text
 xyz.billcong.Demo.add  →  Java_xyz_billcong_Demo_add

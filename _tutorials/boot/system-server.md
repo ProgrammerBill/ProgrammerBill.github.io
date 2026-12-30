@@ -135,7 +135,7 @@ service.onBootPhase(mCurrentPhase);
 
 ## 6. 从服务就绪到桌面出现
 
-所有服务启动后，`SystemServer` 调用 [ActivityManagerService.systemReady](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java)，并传入一个回调，在其中进入 550 和 600 阶段：
+`startOtherServices()` 的末尾，`SystemServer` 调用 [ActivityManagerService.systemReady](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java)，并传入一个回调，在其中进入 550 和 600 阶段：
 
 ```java
 mActivityManagerService.systemReady(() -> {

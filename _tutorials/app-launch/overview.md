@@ -10,7 +10,7 @@ tags:
 
 ## 1. 背景
 
-点击桌面图标后，App 的第一个界面出现。这个过程涉及桌面、`system_server`、Zygote、App 和 SurfaceFlinger 五个进程。
+点击桌面图标后，App 的第一个界面出现。这个过程主要涉及桌面、`system_server`、Zygote、App、SystemUI 和 SurfaceFlinger 六个进程。
 
 本文介绍参与者和整体阶段，[下一篇](/android/app-launch/trace-a-launch/)沿源码跟踪一次冷启动。
 

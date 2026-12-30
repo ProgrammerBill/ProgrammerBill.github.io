@@ -48,7 +48,7 @@ adb shell am start -W -n com.example.app/.MainActivity
 |---|---|
 | `LaunchState` | `COLD`、`WARM` 或 `HOT` |
 | `TotalTime` | 从系统处理启动请求到首帧的时间 |
-| `WaitTime` | `am` 命令等待的总时间，包含上一个 Activity 的暂停等 |
+| `WaitTime` | `am` 命令从发出请求到收到结果的总时间，比 `TotalTime` 多出命令自身的调用开销 |
 
 先确认 `LaunchState` 与预期一致，再比较时间。`force-stop` 后的首次启动才是冷启动。
 
@@ -98,7 +98,12 @@ wm_on_create_called,wm_on_resume_called,wm_activity_launch_time
 | `wm_on_resume_called` | App | `onResume()` 执行完 |
 | `wm_activity_launch_time` | `system_server` | 首帧完成，附带总耗时 |
 
-相邻事件的时间差就是对应阶段的耗时。`wm_restart_activity` 与 `wm_on_create_called` 之间的间隔除了 `onCreate()`，还包含排在前面的 `handleBindApplication()`，也就是 ContentProvider 和 `Application.onCreate()`。
+相邻事件的时间差就是对应阶段的耗时。ContentProvider 和 `Application.onCreate()` 的耗时落在哪一段，取决于系统何时下发 Activity：
+
+- 系统等待 `finishAttachApplication()` 时，落在 `am_proc_bound` 与 `wm_restart_activity` 之间。
+- 提前下发时，落在 `wm_restart_activity` 与 `wm_on_create_called` 之间。
+
+可以在 Perfetto 中用 `bindApplication` 切片确认。
 
 ## 5. 用 Perfetto 定位原因
 

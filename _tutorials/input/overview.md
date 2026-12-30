@@ -117,7 +117,9 @@ InputReader
 
 ### 6.3 系统优先处理
 
-事件入队前先询问系统策略，电源键、音量键、手势等可以在这里被拦截。相关实现在 Java 的 `PhoneWindowManager`，方法为 `interceptKeyBeforeQueueing()` 和 `interceptKeyBeforeDispatching()`。
+按键在入队前和分发前会分别询问系统策略，电源键、音量键、组合键等可以在这里被拦截。相关实现在 Java 的 `PhoneWindowManager`，方法为 `interceptKeyBeforeQueueing()` 和 `interceptKeyBeforeDispatching()`。
+
+触摸手势不走这条路径，而是由监视窗口观察，见[下一篇](/android/input/trace-a-touch/)。
 
 ## 7. InputChannel：跨进程传输
 

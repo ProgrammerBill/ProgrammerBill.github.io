@@ -29,12 +29,13 @@ def launch():
         (1, "startActivityInner", "ActivityStarter", "Binder"),
         (1, "startSpecificActivity", "进程不存在"),
         (1, "startProcessLocked", "ProcessList"),
-        (2, "forkAndSpecialize", "创建进程", "Socket"),
+        (2, "processCommand", "fork 新进程", "Socket"),
         (3, "ActivityThread.main", "建立主线程循环", "fork"),
         (3, "attachApplication", "向系统报到"),
-        (1, "attachApplicationLocked", "找到等待的 Activity", "Binder"),
+        (1, "attachApplicationLocked", "bindApplication", "Binder"),
         (3, "handleBindApplication", "Application", "oneway"),
-        (3, "handleLaunchActivity", "onCreate"),
+        (1, "启动等待的 Activity", "时机见第 6 节", "finishAttach"),
+        (3, "handleLaunchActivity", "onCreate", "oneway"),
         (3, "handleResumeActivity", "onResume、addView"),
     ])
     layers("app-launch/lifecycle-path.svg", "TransactionExecutor 的执行路径", [

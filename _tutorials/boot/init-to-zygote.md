@@ -113,7 +113,7 @@ while (true) {
 
 ### 4.4 启动与重启服务
 
-[Service::Start](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:system/core/init/service.cpp) 创建子进程，设置 UID、权限和 SELinux 上下文，再执行目标程序。服务退出时 `init` 收到通知，除非声明了 `oneshot` 或 `disabled`，否则会重新启动它。
+[Service::Start](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:system/core/init/service.cpp) 创建子进程，设置 UID、权限和 SELinux 上下文，再执行目标程序。服务退出时 `init` 收到通知，除非声明了 `oneshot`，或者是被 `stop` 等命令主动停止的，否则会重新启动它。`disabled` 只表示不随 class 自动启动，用 `start` 启动之后同样会被重启。
 
 ## 5. 启动 Zygote
 
@@ -206,10 +206,10 @@ if (pollIndex == 0) {
 ```sh
 adb logcat -b events -d | grep boot_progress    # 各启动节点的时间
 adb shell getprop | grep init.svc               # 各服务的状态
-adb shell ps -A -o PID,PPID,NAME | grep -E " 1 |zygote"
+adb shell 'ps -A -o PID,PPID,NAME | grep -E "zygote|com\.android\."'
 ```
 
-`boot_progress_preload_start` 和 `boot_progress_preload_end` 之差就是预加载耗时。第三条命令可以看到 App 进程的 PPID 是 Zygote 的进程号。
+`boot_progress_preload_start` 和 `boot_progress_preload_end` 之差就是预加载耗时。第三条命令列出 Zygote 和系统应用，对照 `zygote64` 的 PID 与 App 进程的 PPID，两者相同。
 
 ## 9. 小结
 

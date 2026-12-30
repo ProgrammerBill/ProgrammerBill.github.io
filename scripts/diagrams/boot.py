@@ -23,7 +23,7 @@ def main():
               [("system_server", "server"), ("Zygote", "plain"), ("新的 App 进程", "client")], [
         (0, "ZygoteProcess.start", "UID、包名、入口类"),
         (1, "processCommand", "解析参数", "Unix Socket"),
-        (1, "forkAndSpecialize", "fork，返回 PID"),
+        (1, "fork 子进程", "向请求方返回 PID"),
         (2, "设置 UID 与 SELinux 域", "降低权限", "子进程"),
         (2, "nativeZygoteInit", "启动 Binder 线程池"),
         (2, "ActivityThread.main", "进入主线程循环"),

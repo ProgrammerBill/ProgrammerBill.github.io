@@ -130,15 +130,15 @@ finishFrame(std::move(result));
 
 | 步骤 | 工作 |
 |---|---|
-| `updateCompositionState` | 计算每个图层的可见区域和几何信息 |
+| `updateCompositionState` | 更新每个可见图层的合成状态和几何信息 |
 | `writeCompositionState` | 把图层状态写给 HAL |
 | `prepareFrame` | 与 HAL 协商合成方式 |
 | `finishFrame` | 需要时用 GPU 合成客户端图层 |
 | `presentFrameAndReleaseLayers` | 提交显示，取得 release fence |
 
-被上层不透明图层完全遮住的图层，在第一步就被排除，不参与合成。
+被上层不透明图层完全遮住的图层，在 `present()` 之前的 `Output::prepare()` 中就被排除，不参与合成。
 
-协商发生在 [HWComposer::getDeviceCompositionChanges](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/services/surfaceflinger/DisplayHardware/HWComposer.cpp)。上一帧没有使用 GPU 合成时，可以把验证和提交合并为一次调用：
+协商发生在 [HWComposer::getDeviceCompositionChanges](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/native/services/surfaceflinger/DisplayHardware/HWComposer.cpp)。当前没有图层需要 GPU 合成，并且不会过早显示时，可以把验证和提交合并为一次调用：
 
 ```cpp
 if (canSkipValidate) {

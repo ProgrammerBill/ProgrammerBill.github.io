@@ -104,13 +104,22 @@ try {
 
 `mAppThread` 是 `ApplicationThread` 对象。从这一刻起，系统拥有了可以反向调用 App 的 Binder 引用。
 
-AMS 在 [attachApplicationLocked](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java) 中做两件事：先通过 `thread.bindApplication()` 下发应用信息，再通过 ATMS 启动等待这个进程的 Activity：
+AMS 在 [attachApplicationLocked](https://cs.android.com/android/platform/superproject/+/android-16.0.0_r4:frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java) 中先通过 `thread.bindApplication()` 下发应用信息。启动等待这个进程的 Activity 由 ATMS 完成，时机取决于一个特性开关：
 
 ```java
-mAtmInternal.attachApplication(app.getWindowProcessController());
+if (com.android.server.am.Flags.expediteActivityLaunchOnColdStart()) {
+    if (normalMode) {
+        mAtmInternal.attachApplication(app.getWindowProcessController());
+    }
+}
 ```
 
-两次调用都是 oneway，在 App 侧变成主线程消息队列中的两条消息，按顺序处理。
+| 开关 | 何时启动 Activity |
+|---|---|
+| 打开 | 紧接着 `bindApplication()` 下发，App 主线程依次处理两条消息 |
+| 关闭 | 默认等 App 执行完 `Application.onCreate()`，回调 `finishAttachApplication()` 之后 |
+
+两种情况下，App 都是先绑定应用，再创建 Activity。区别在于，关闭时要等 App 的回调到达系统，才会下发 Activity。
 
 ## 7. App 进程：绑定应用
 
@@ -200,7 +209,7 @@ Looper.myQueue().addIdleHandler(new Idler());
 | 发起 | 桌面 | 主线程 | `Instrumentation.execStartActivity` |
 | 决策 | `system_server` | Binder 线程 | `ActivityStarter.startActivityInner` |
 | 请求进程 | `system_server` | 消息线程 | `ProcessList.startProcessLocked` |
-| 创建进程 | Zygote | 主线程 | `forkAndSpecialize` |
+| 创建进程 | Zygote | 主线程 | `ZygoteConnection.processCommand` → `fork()` |
 | 报到 | App | 主线程 | `ActivityThread.attach` |
 | 绑定 | App | 主线程 | `handleBindApplication` |
 | 创建 Activity | App | 主线程 | `performLaunchActivity` |

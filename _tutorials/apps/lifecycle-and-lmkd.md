@@ -184,7 +184,7 @@ adb shell am kill com.example.app
 # 再从最近任务中打开，检查界面是否恢复
 ```
 
-`am kill` 只结束可以安全结束的后台进程，效果接近 `lmkd`。`am force-stop` 会清除任务，不能用于这项测试。
+`am kill` 只结束可以安全结束的后台进程，效果接近 `lmkd`。`am force-stop` 会结束任务中的 Activity，保存的状态随之丢失，不能用于这项测试。
 
 ### 7.3 降低被结束的概率
 
