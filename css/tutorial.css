@@ -23,6 +23,7 @@
 .tutorial-body details { margin: 12px 0; padding: 10px 14px; border: 1px solid #ddd; border-radius: 4px; }
 .tutorial-body summary { display: list-item; cursor: pointer; }
 .tutorial-body table { display: block; max-width: 100%; overflow-x: auto; }
+.tutorial-body th:first-child, .tutorial-body td:first-child { min-width: 7em; }
 .tutorial-body .highlight, .tutorial-body pre { margin-left: 0; margin-right: 0; max-width: 100%; overflow-x: auto; }
 /* Code: brighter comments, no ligatures (-> and != stay as written). */
 .tutorial-body .highlight, .tutorial-body .highlight pre { background: #1e2430; }

@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.check_article import KERNEL_COMMIT, check_links, check_text, length_warning
+from scripts.check_article import KERNEL_COMMIT, check_links, check_text, length_warning, resolve
 
 CS = "https://cs.android.com/android/platform/superproject/+/"
 IPC = f"{CS}android-16.0.0_r4:frameworks/native/libs/binder/IPCThreadState.cpp"
@@ -75,6 +75,13 @@ class CheckLinksTest(unittest.TestCase):
         self.assertEqual(seen, [
             "https://android.googlesource.com/platform/frameworks/native/+/refs/tags/"
             "android-16.0.0_r4/libs/binder/IPCThreadState.cpp?format=TEXT"])
+
+    def test_project_depth_follows_the_manifest(self):
+        for path, project in (("art/runtime/thread.cc", "art"),
+                              ("system/memory/lmkd/lmkd.cpp", "system/memory/lmkd"),
+                              ("system/core/init/init.cpp", "system/core")):
+            url = resolve(f"{CS}android-16.0.0_r4:{path}")
+            self.assertTrue(url.startswith(f"https://android.googlesource.com/platform/{project}/+/refs/"), url)
 
     def test_kernel_link_is_checked(self):
         link = f"[`binder_transaction()`]({KERNEL}{KERNEL_COMMIT}/drivers/android/binder.c)"

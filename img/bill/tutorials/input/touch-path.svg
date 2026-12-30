@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 702" width="800" height="702" role="img"><title>一次触摸的分发通路</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="8.0" y="8" width="253.33333333333334" height="692" rx="10" fill="#f6f7f9" stroke="#cfd5de"/>
+<text x="22.0" y="31" font-size="14" fill="#475569" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">InputReader</text>
+<rect x="273.33333333333337" y="8" width="253.33333333333334" height="692" rx="10" fill="#ecf8f1" stroke="#93cfae"/>
+<text x="287.33333333333337" y="31" font-size="14" fill="#0b6e4f" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">InputDispatcher</text>
+<rect x="538.6666666666667" y="8" width="253.33333333333334" height="692" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="552.6666666666667" y="31" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">App 主线程</text>
+<rect x="18.0" y="44" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#cfd5de" stroke-width="1.3"/>
+<text x="134.66666666666669" y="64.0" font-size="12.5" fill="#475569" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">notifyMotion</text>
+<text x="134.66666666666669" y="81.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">策略检查后入队</text>
+<path d="M251.33333333333334,67.0 L400.00000000000006,67.0 L400.00000000000006,108" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a475569)"/>
+<rect x="283.33333333333337" y="110" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="400.00000000000006" y="130.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">dispatchOnce</text>
+<text x="400.00000000000006" y="147.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">取出事件</text>
+<path d="M400.00000000000006,156 L400.00000000000006,174" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="283.33333333333337" y="176" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="400.00000000000006" y="196.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">findTouchedWindowTargets</text>
+<text x="400.00000000000006" y="213.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">按坐标选择窗口</text>
+<path d="M400.00000000000006,222 L400.00000000000006,240" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="283.33333333333337" y="242" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="400.00000000000006" y="262.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">startDispatchCycleLocked</text>
+<text x="400.00000000000006" y="279.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">写入 Socket</text>
+<path d="M516.6666666666667,265.0 L665.3333333333334,265.0 L665.3333333333334,306" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="548.6666666666667" y="308" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="328.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">handleEvent</text>
+<text x="665.3333333333334" y="345.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">读取并创建 MotionEvent</text>
+<path d="M665.3333333333334,354 L665.3333333333334,372" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.6666666666667" y="374" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="394.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">InputStage</text>
+<text x="665.3333333333334" y="411.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">输入法等阶段</text>
+<path d="M665.3333333333334,420 L665.3333333333334,438" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.6666666666667" y="440" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="460.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">Activity</text>
+<text x="665.3333333333334" y="477.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">dispatchTouchEvent</text>
+<path d="M665.3333333333334,486 L665.3333333333334,504" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.6666666666667" y="506" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="526.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">ViewGroup → View</text>
+<text x="665.3333333333334" y="543.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">拦截与处理</text>
+<path d="M665.3333333333334,552 L665.3333333333334,570" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.6666666666667" y="572" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="592.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">finishInputEvent</text>
+<text x="665.3333333333334" y="609.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">写回处理结果</text>
+<path d="M548.6666666666667,595.0 L400.00000000000006,595.0 L400.00000000000006,636" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="283.33333333333337" y="638" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="400.00000000000006" y="658.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">finishDispatchCycleLocked</text>
+<text x="400.00000000000006" y="675.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">停止计时</text>
+<rect x="319.9" y="56.0" width="33.5" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="336.66666666666674" y="69.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">唤醒</text>
+<rect x="554.2" y="254.0" width="95.6" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="602.0" y="267.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">InputChannel</text>
+<rect x="429.8" y="584.0" width="67.0" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="463.33333333333337" y="597.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">finished</text></svg>

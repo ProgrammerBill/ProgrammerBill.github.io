@@ -1,4 +1,5 @@
 """Diagrams for the Binder chapters. Run: python3 -m scripts.diagrams.binder"""
+from scripts.diagrams.flow import layers, swimlanes
 from scripts.diagrams.svg import COLORS, LINE, MUTED, Diagram
 
 BLUE, ORANGE, GREEN = (COLORS[k][2] for k in ("client", "kernel", "server"))
@@ -211,6 +212,45 @@ def transaction_steps():
     d.save("binder/transaction-steps.svg")
 
 
+def experiment():
+    layers("binder/demo-structure.svg", "示例 App 的结构", [
+        ("主进程 xyz.billcong.binderdemo", "client", [("MainActivity", "四个按钮"), ("demo-client 线程", "发起调用"), ("Stub.Proxy", "IDemoService")]),
+        ("Binder 驱动", "kernel", [("转交请求和结果", "")]),
+        (":remote 进程", "server", [("Binder 线程", "执行接口方法"), ("DemoService", "getPid、add、fireAndForget、sendBytes、killSelf")]),
+    ])
+    swimlanes("binder/demo-sync.svg", "同步调用的时间关系", [("demo-client 线程", "client"), ("服务端 Binder 线程", "server")], [
+        (0, "client:add 开始", "Running"),
+        (0, "binder transaction", "进入 Sleeping"),
+        (1, "binder reply 开始", "被唤醒", "请求"),
+        (1, "server:add", "执行业务代码"),
+        (0, "被唤醒，读取结果", "Running", "回复"),
+        (0, "client:add 结束", "总耗时包含服务端"),
+    ])
+    swimlanes("binder/demo-oneway.svg", "两次 oneway 调用", [("demo-client 线程", "client"), ("服务端 Binder 线程", "server")], [
+        (0, "fireAndForget#1", "驱动接收后立即返回"),
+        (0, "fireAndForget#2", "立即返回，不等 #1"),
+        (1, "server:fireAndForget#1", "执行约 500 ms", "请求 #1"),
+        (1, "server:fireAndForget#2", "#1 完成后才开始"),
+    ])
+
+
+def failures():
+    swimlanes("binder/error-path.svg", "错误的转换", [("驱动", "kernel"), ("libbinder", "plain"), ("Java", "client")], [
+        (0, "事务失败", "目标不存在，或无法送达"),
+        (1, "waitForResponse", "读取命令", "BR_*_REPLY"),
+        (1, "DEAD_OBJECT", "或 FAILED_TRANSACTION"),
+        (2, "signalExceptionForError", "JNI，按错误码选择异常", "status_t"),
+        (2, "抛出异常", "RemoteException 的子类"),
+    ])
+    swimlanes("binder/death.svg", "服务端死亡", [("服务端进程", "server"), ("驱动", "kernel"), ("客户端进程", "client")], [
+        (0, "进程退出", "崩溃或被杀"),
+        (1, "清理 binder_node", "文件描述符关闭", "内核回收"),
+        (2, "binderDied()", "Binder 线程", "BR_DEAD_BINDER"),
+        (2, "再次调用旧引用", "任意线程"),
+        (2, "DeadObjectException", "需要重新获取引用"),
+    ])
+
+
 if __name__ == "__main__":
-    for draw in (framework, structures, one_copy, service_manager, call_path, sequence, transaction_steps):
+    for draw in (framework, structures, one_copy, service_manager, call_path, sequence, transaction_steps, experiment, failures):
         draw()

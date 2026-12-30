@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 570" width="800" height="570" role="img"><title>跨线程发送消息的通路</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="8.0" y="8" width="253.33333333333334" height="560" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="22.0" y="31" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">发送线程</text>
+<rect x="273.33333333333337" y="8" width="253.33333333333334" height="560" rx="10" fill="#fff4e8" stroke="#f2b98a"/>
+<text x="287.33333333333337" y="31" font-size="14" fill="#b4490a" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">内核</text>
+<rect x="538.6666666666667" y="8" width="253.33333333333334" height="560" rx="10" fill="#ecf8f1" stroke="#93cfae"/>
+<text x="552.6666666666667" y="31" font-size="14" fill="#0b6e4f" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">目标线程</text>
+<rect x="548.6666666666667" y="44" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="665.3333333333334" y="64.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">Looper::pollInner</text>
+<text x="665.3333333333334" y="81.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">没有消息</text>
+<path d="M548.6666666666667,67.0 L400.00000000000006,67.0 L400.00000000000006,108" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="283.33333333333337" y="110" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="400.00000000000006" y="130.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">epoll_wait</text>
+<text x="400.00000000000006" y="147.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">目标线程睡眠</text>
+<path d="M283.33333333333337,133.0 L134.66666666666669,133.0 L134.66666666666669,174" fill="none" stroke="#b4490a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ab4490a)"/>
+<rect x="18.0" y="176" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="134.66666666666669" y="196.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">Handler.sendMessage</text>
+<text x="134.66666666666669" y="213.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">其他线程发来消息</text>
+<path d="M134.66666666666669,222 L134.66666666666669,240" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="18.0" y="242" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="134.66666666666669" y="262.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">enqueueMessage</text>
+<text x="134.66666666666669" y="279.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">插入队列，判断 needWake</text>
+<path d="M134.66666666666669,288 L134.66666666666669,306" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="18.0" y="308" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="134.66666666666669" y="328.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">Looper::wake</text>
+<text x="134.66666666666669" y="345.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">nativeWake</text>
+<path d="M251.33333333333334,331.0 L400.00000000000006,331.0 L400.00000000000006,372" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="283.33333333333337" y="374" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="400.00000000000006" y="394.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">write(eventfd)</text>
+<text x="400.00000000000006" y="411.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">epoll 就绪，唤醒线程</text>
+<path d="M516.6666666666667,397.0 L665.3333333333334,397.0 L665.3333333333334,438" fill="none" stroke="#b4490a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ab4490a)"/>
+<rect x="548.6666666666667" y="440" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="665.3333333333334" y="460.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">MessageQueue.next</text>
+<text x="665.3333333333334" y="477.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">取出到期的消息</text>
+<path d="M665.3333333333334,486 L665.3333333333334,504" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/>
+<rect x="548.6666666666667" y="506" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="665.3333333333334" y="526.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">Handler.dispatchMessage</text>
+<text x="665.3333333333334" y="543.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">执行回调</text>
+<rect x="434.9" y="56.0" width="56.9" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="463.33333333333337" y="69.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">进入内核</text>
+<rect x="312.8" y="320.0" width="47.7" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="336.66666666666674" y="333.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">写入 1</text>
+<rect x="585.3" y="386.0" width="33.5" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="602.0" y="399.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">返回</text></svg>

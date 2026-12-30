@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 372" width="800" height="372" role="img"><title>错误的转换</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="8.0" y="8" width="253.33333333333334" height="362" rx="10" fill="#fff4e8" stroke="#f2b98a"/>
+<text x="22.0" y="31" font-size="14" fill="#b4490a" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">驱动</text>
+<rect x="273.33333333333337" y="8" width="253.33333333333334" height="362" rx="10" fill="#f6f7f9" stroke="#cfd5de"/>
+<text x="287.33333333333337" y="31" font-size="14" fill="#475569" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">libbinder</text>
+<rect x="538.6666666666667" y="8" width="253.33333333333334" height="362" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="552.6666666666667" y="31" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">Java</text>
+<rect x="18.0" y="44" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="134.66666666666669" y="64.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">事务失败</text>
+<text x="134.66666666666669" y="81.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">目标不存在，或无法送达</text>
+<path d="M251.33333333333334,67.0 L400.00000000000006,67.0 L400.00000000000006,108" fill="none" stroke="#b4490a" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ab4490a)"/>
+<rect x="283.33333333333337" y="110" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#cfd5de" stroke-width="1.3"/>
+<text x="400.00000000000006" y="130.0" font-size="12.5" fill="#475569" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">waitForResponse</text>
+<text x="400.00000000000006" y="147.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">读取命令</text>
+<path d="M400.00000000000006,156 L400.00000000000006,174" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a475569)"/>
+<rect x="283.33333333333337" y="176" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#cfd5de" stroke-width="1.3"/>
+<text x="400.00000000000006" y="196.0" font-size="12.5" fill="#475569" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">DEAD_OBJECT</text>
+<text x="400.00000000000006" y="213.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">或 FAILED_TRANSACTION</text>
+<path d="M516.6666666666667,199.0 L665.3333333333334,199.0 L665.3333333333334,240" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a475569)"/>
+<rect x="548.6666666666667" y="242" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="262.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">signalExceptionForError</text>
+<text x="665.3333333333334" y="279.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">JNI，按错误码选择异常</text>
+<path d="M665.3333333333334,288 L665.3333333333334,306" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<rect x="548.6666666666667" y="308" width="233.33333333333334" height="46" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="665.3333333333334" y="328.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">抛出异常</text>
+<text x="665.3333333333334" y="345.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">RemoteException 的子类</text>
+<rect x="296.0" y="56.0" width="81.3" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="336.66666666666674" y="69.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">BR_*_REPLY</text>
+<rect x="568.5" y="188.0" width="67.0" height="17" rx="4" fill="#fff" stroke="#e2e6ec"/>
+<text x="602.0" y="201.0" font-size="11.5" fill="#1f2937" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace">status_t</text></svg>

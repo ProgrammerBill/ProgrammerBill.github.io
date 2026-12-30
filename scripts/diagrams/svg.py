@@ -30,11 +30,11 @@ class Diagram:
         self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{border}"/>')
         self.text(x + 14, y + 23, title, 14, accent, "start", bold=True)
 
-    def box(self, x, y, w, h, title, note="", kind="plain", mono=True):
+    def box(self, x, y, w, h, title, note="", kind="plain", mono=True, size=12.5):
         _, border, accent = COLORS[kind]
         self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{border}" stroke-width="1.3"/>')
         cx, cy = x + w / 2, y + h / 2
-        self.text(cx, cy - 3 if note else cy + 5, title, 12.5, accent, mono=mono, bold=True)
+        self.text(cx, cy - 3 if note else cy + 5, title, size, accent, mono=mono, bold=True)
         if note:
             self.text(cx, cy + 14, note, 12, MUTED)
 

@@ -160,6 +160,13 @@ class TutorialImageTest(unittest.TestCase):
                 self.assertTrue((SITE / path).is_file(), path)
 
 
+class TutorialLinkTest(unittest.TestCase):
+    def test_links_between_pages_resolve(self):
+        for src in (ROOT / "_tutorials").rglob("*.md"):
+            for path in re.findall(r"(?<!!)\[[^\]]+\]\(/([^)#]+)\)", src.read_text(encoding="utf-8")):
+                self.assertTrue((SITE / path / "index.html").is_file(), f"{src.name}: /{path}")
+
+
 class TutorialLayoutTest(unittest.TestCase):
     """Uses scripts/build_site.sh --fixtures: overview and hands-on published, trace-a-call a draft."""
 

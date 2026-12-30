@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 636" width="800" height="636" role="img"><title>MediaCodec 与 Codec2 分层</title><defs><marker id="a0b6e4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#0b6e4f"/></marker><marker id="a1d4ed8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#1d4ed8"/></marker><marker id="a475569" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#475569"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#64748b"/></marker><marker id="ab4490a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" fill="#b4490a"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="8" y="8" width="784" height="92" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="22" y="31" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">App 进程（API）</text>
+<rect x="20.0" y="42" width="760.0" height="48" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="400.0" y="63.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">MediaCodec</text>
+<text x="400.0" y="80.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">Java 与 Native 接口</text>
+<rect x="8" y="140" width="784" height="92" rx="10" fill="#eef4ff" stroke="#9dbcf5"/>
+<text x="22" y="163" font-size="14" fill="#1d4ed8" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">App 进程（框架）</text>
+<rect x="20.0" y="174" width="374.0" height="48" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="207.0" y="195.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">CCodec</text>
+<text x="207.0" y="212.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">控制与参数</text>
+<rect x="406.0" y="174" width="374.0" height="48" rx="6" fill="#fff" stroke="#9dbcf5" stroke-width="1.3"/>
+<text x="593.0" y="195.0" font-size="12.5" fill="#1d4ed8" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">CCodecBufferChannel</text>
+<text x="593.0" y="212.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">缓冲区管理</text>
+<rect x="8" y="272" width="784" height="92" rx="10" fill="#f6f7f9" stroke="#cfd5de"/>
+<text x="22" y="295" font-size="14" fill="#475569" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">Codec2 接口</text>
+<rect x="20.0" y="306" width="760.0" height="48" rx="6" fill="#fff" stroke="#cfd5de" stroke-width="1.3"/>
+<text x="400.0" y="327.0" font-size="12.5" fill="#475569" text-anchor="middle" font-family="'SFMono-Regular',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-weight="600">IComponent</text>
+<text x="400.0" y="344.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">AIDL / HIDL 跨进程接口</text>
+<rect x="8" y="404" width="784" height="92" rx="10" fill="#ecf8f1" stroke="#93cfae"/>
+<text x="22" y="427" font-size="14" fill="#0b6e4f" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">组件进程</text>
+<rect x="20.0" y="438" width="374.0" height="48" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="207.0" y="459.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">软件组件</text>
+<text x="207.0" y="476.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">c2.android.*</text>
+<rect x="406.0" y="438" width="374.0" height="48" rx="6" fill="#fff" stroke="#93cfae" stroke-width="1.3"/>
+<text x="593.0" y="459.0" font-size="12.5" fill="#0b6e4f" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">厂商组件</text>
+<text x="593.0" y="476.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">独立的厂商服务</text>
+<rect x="8" y="536" width="784" height="92" rx="10" fill="#fff4e8" stroke="#f2b98a"/>
+<text x="22" y="559" font-size="14" fill="#b4490a" text-anchor="start" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">内核</text>
+<rect x="20.0" y="570" width="760.0" height="48" rx="6" fill="#fff" stroke="#f2b98a" stroke-width="1.3"/>
+<text x="400.0" y="591.0" font-size="12.5" fill="#b4490a" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-weight="600">视频编解码驱动</text>
+<text x="400.0" y="608.0" font-size="12" fill="#5b6472" text-anchor="middle" font-family="-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">仅硬件组件使用</text>
+<path d="M400.0,100 L400.0,138" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M400.0,232 L400.0,270" fill="none" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a1d4ed8)"/>
+<path d="M400.0,364 L400.0,402" fill="none" stroke="#475569" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a475569)"/>
+<path d="M400.0,496 L400.0,534" fill="none" stroke="#0b6e4f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a0b6e4f)"/></svg>

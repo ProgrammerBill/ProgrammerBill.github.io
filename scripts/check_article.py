@@ -30,7 +30,11 @@ def resolve(url: str) -> str | None:
     if m := PLATFORM.fullmatch(url.split("#")[0].split(";")[0]):
         tag, path = m.groups()
         parts = path.split("/")
-        depth = 3 if parts[0] == "packages" or parts[:2] == ["frameworks", "libs"] else 2
+        depth = 2
+        if parts[0] == "packages" or parts[:2] in (["frameworks", "libs"], ["system", "memory"]):
+            depth = 3
+        elif parts[0] in ("art", "libnativehelper"):
+            depth = 1
         if tag == AOSP_TAG and len(parts) > depth:
             project, file = "/".join(parts[:depth]), "/".join(parts[depth:])
             return (f"https://android.googlesource.com/platform/{project}/+/refs/tags/"
