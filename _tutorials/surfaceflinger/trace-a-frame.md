@@ -109,7 +109,7 @@ scheduleCommit(frameHint);
 
 Transaction 就绪的条件之一是 acquire fence 已经完成。未完成时可能留到下一帧，这样某个 App 的 GPU 任务过慢，只影响它自己，不会拖慢整个屏幕。
 
-某些情况下允许不等待 fence，直接把未完成的缓冲区交给后续环节，由硬件等待。是否采用由系统配置和图层情况决定。
+某些情况下允许不等待 fence，直接把未完成的缓冲区交给后续环节，由硬件等待。是否采用由系统配置和图层情况决定，条件见 [BufferQueue 与 Fence 深入](/android/surfaceflinger/buffer-and-fence/)。
 
 ## 8. SurfaceFlinger：composite
 

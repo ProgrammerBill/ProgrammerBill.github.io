@@ -91,7 +91,7 @@ t->setBuffer(mSurfaceControl, buffer, fence, bufferItem.mFrameNumber, mProducerI
 
 这样缓冲区与窗口几何信息可以放在同一个 Transaction 中，解决了两者不同步的问题。较早的版本中，消费者一端在 SurfaceFlinger 进程，旧资料里的 `BufferQueueLayer` 描述的是那种结构。
 
-队列中有多块缓冲区：一块正在显示，一块等待合成，一块正在绘制。App 偶尔超时一帧，可以由已排队的内容补上。代价是缓冲越多，延迟越高。
+队列中有多块缓冲区：一块正在显示，一块等待合成，一块正在绘制。App 偶尔超时一帧，可以由已排队的内容补上。代价是缓冲越多，延迟越高。数量的计算方法见 [BufferQueue 与 Fence 深入](/android/surfaceflinger/buffer-and-fence/)。
 
 ## 5. VSYNC
 

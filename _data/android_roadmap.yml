@@ -16,6 +16,7 @@
     - {module: Binder, title: Binder 通信流程：一次 AIDL 调用的完整通路, key: binder/trace-a-call}
     - {module: Binder, title: Binder 实验：用日志和 Perfetto 观察调用, key: binder/hands-on}
     - {module: Binder, title: Binder 常见异常分析, key: binder/troubleshooting}
+    - {module: Binder, title: Binder 驱动深入：缓冲区、优先级与引用计数, key: binder/driver-internals}
     - {module: JNI, title: JNI 调用机制, key: jni/bridge}
 - id: boot
   title: 启动
@@ -41,6 +42,7 @@
     - {module: 窗口与绘制, title: WMS 与 View 的绘制, key: window/wms-and-views}
     - {module: SurfaceFlinger, title: SurfaceFlinger 合成机制概述, key: surfaceflinger/overview}
     - {module: SurfaceFlinger, title: 一帧画面的渲染与合成流程, key: surfaceflinger/trace-a-frame}
+    - {module: SurfaceFlinger, title: BufferQueue 与 Fence 深入, key: surfaceflinger/buffer-and-fence}
 - id: media
   title: 专题
   question: 声音和影像怎么到硬件？
@@ -49,5 +51,7 @@
     - {module: 音频, title: 从 AudioTrack 到扬声器, key: audio/trace-playback}
     - {module: 音频, title: 观察并测量音频链路, key: audio/hands-on}
     - {module: 音频, title: 音频常见问题分析, key: audio/troubleshooting}
+    - {module: 音频, title: AudioTrack 共享内存协议, key: audio/shared-memory}
+    - {module: 音频, title: FastMixer 的实现, key: audio/fast-mixer}
     - {module: Camera, title: Camera 预览流程, key: camera/preview}
     - {module: Codec2, title: Codec2 与编解码, key: codec2/overview}

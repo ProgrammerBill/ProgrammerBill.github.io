@@ -351,6 +351,8 @@ if (from && from->proc == target_proc) {
 
 ## 9. 参考
 
+缓冲区管理、优先级和引用计数的实现见 [Binder 驱动深入](/android/binder/driver-internals/)。
+
 以下旧文写于 2019 年，基于 Android P 和 Linux 4.9，主线相通，函数细节已有变化：
 
 - [Parcel 读写流程简析](/2019/05/17/android-parcel-read-and-write/)

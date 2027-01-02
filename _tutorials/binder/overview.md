@@ -236,5 +236,6 @@ App 通过 `bindService()` 使用的 Service 不在 ServiceManager 中注册，�
 
 ## 9. 参考
 
+- [Binder 驱动深入](/android/binder/driver-internals/)
 - [Binder 驱动的数据结构](/2019/05/21/binder-driver/)、[Binder 驱动简析](/2019/07/02/binder-driver-analyze/)：2019 年的旧文，基于 Linux 4.9 和 Android P，部分字段已有变化。
 - [Android 接口定义语言（AIDL）](https://developer.android.com/develop/background-work/services/aidl)

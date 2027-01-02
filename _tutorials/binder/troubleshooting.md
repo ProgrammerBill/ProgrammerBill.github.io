@@ -217,6 +217,7 @@ adb shell cat /dev/binderfs/binder_logs/state
 
 ## 10. 参考
 
+- [Binder 驱动深入](/android/binder/driver-internals/)
 - [Binder 实验：用日志和 Perfetto 观察调用](/android/binder/hands-on/)
 - [TransactionTooLargeException](https://developer.android.com/reference/android/os/TransactionTooLargeException)
 - [常用调试方法](/2025/04/08/常用调试方法/)

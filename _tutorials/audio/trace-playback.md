@@ -99,7 +99,7 @@ while (userSize >= mFrameSize) {
 
 `obtainBuffer()` 在缓冲区满时阻塞，直到服务端消费了一部分。阻塞写入因此具有节流作用：正常播放时，`write()` 的平均速度等于播放速度。
 
-写入方只修改写位置，读取方只修改读位置，双方不需要互斥锁。等待和唤醒使用 futex，仅在需要时进入内核。
+写入方只修改写位置，读取方只修改读位置，双方不需要互斥锁。等待和唤醒使用 futex，仅在需要时进入内核。协议的细节见 [AudioTrack 共享内存协议](/android/audio/shared-memory/)。
 
 ## 6. 混音线程
 
@@ -173,7 +173,7 @@ hasFastMixer() &&
 (mFastTrackAvailMask != 0)
 ```
 
-不满足时打印 `AUDIO_OUTPUT_FLAG_FAST denied`，日志列出各项数值，然后按普通音轨处理。最常见的原因是采样率与硬件不一致。
+不满足时打印 `AUDIO_OUTPUT_FLAG_FAST denied`，日志列出各项数值，然后按普通音轨处理。最常见的原因是采样率与硬件不一致。管道、状态同步和预热的实现见 [FastMixer 的实现](/android/audio/fast-mixer/)。
 
 ## 8. 写入 HAL
 

@@ -44,10 +44,10 @@ def drafts() -> list[str]:
 
 
 class RoadmapTest(unittest.TestCase):
-    def test_roadmap_has_six_stages_and_27_chapters(self):
+    def test_roadmap_has_six_stages_and_31_chapters(self):
         html = read("android/index.html")
         self.assertEqual(len(elements(html, "section", "stage")), 6)
-        self.assertEqual(len(elements(html, "li", "chapter")), 27)
+        self.assertEqual(len(elements(html, "li", "chapter")), 31)
 
     def test_unpublished_chapters_are_not_links(self):
         for chapter in elements(read("android/index.html"), "li", "chapter"):
